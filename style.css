@@ -11,3 +11,9 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 [hidden]{display:none!important}
+/* TimeLife 2.0 — novas áreas */
+.world-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.world-tab{border:1px solid var(--line);background:var(--paper);border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;font-size:13px;font-weight:750;min-height:45px}
+.world-tab span{font-size:17px}.world-tab.active{background:var(--teal);border-color:var(--teal);color:white}.world-tab:hover:not(.active){background:#e9efe3}
+.feature-head{display:flex;gap:12px;align-items:center;margin:12px 0}.feature-icon{width:54px;height:54px;flex-shrink:0;display:grid;place-items:center;background:#e3eee1;border-radius:15px;font-size:30px}.feature-head h3{margin:0;font-size:19px;letter-spacing:-.5px}.feature-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}.passport-stamps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.passport-stamps span{font-size:12px;font-weight:700;background:#f0f4e8;border:1px dashed #b9cabc;border-radius:9px;padding:8px 10px}.panel>.cards{margin-top:11px}
+@media(max-width:600px){.mobile-bottom nav{justify-content:space-between}.mobile-bottom .navbtn{min-width:47px;font-size:8.5px;padding:5px 3px}.mobile-bottom .navicon{font-size:17px}.world-tab{font-size:12px;padding:9px 5px;gap:4px}.world-tabs{gap:6px}.travel-buttons{gap:4px;flex-direction:column}.travel-buttons .mini-btn{width:100%;padding:8px 10px}.feature-icon{width:45px;height:45px;font-size:25px}}

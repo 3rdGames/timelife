@@ -1,31 +1,40 @@
 # TimeLife — 3rdGames
 
-Simulador de vida original e gratuito, em português do Brasil. Crie uma pessoa, tome decisões e avance no tempo.
+Simulador de vida original, gratuito e em português do Brasil. Crie um personagem, tome decisões e avance no tempo.
 
-## Jogar
+**[Jogar TimeLife](https://3rdgames.github.io/timelife/)**
 
-Acesse **GitHub Pages** em https://3rdgames.github.io/timelife/
+## Versão 2.0
 
-## Recursos da versão 1.0
+- 34 cidades brasileiras, criação de personagem e modos História e Livre.
+- 41 situações narrativas, envelhecimento, diário, seis atributos principais, fama e talento.
+- 47 profissões tradicionais com entrevistas, desempenho e promoção; 18 graduações, notas escolares, exame de ingresso e bolsas fictícias.
+- Dez carreiras especiais com cinco níveis cada: futebol, artes marciais, música, atuação, criação de conteúdo, e-sports, literatura, ciência, gastronomia e moda.
+- Política fictícia com quatro cargos, eleições, mandatos e iniciativas públicas.
+- Viagens a 14 países, passaporte, visitas e mudanças de país.
+- Dilemas de responsabilidade, consequências legais ficcionais e reintegração.
+- Consultas e condições de saúde simuladas, estilo de vida e 12 clubes/grupos.
+- Relacionamentos, filhos, adoção, animais, herança e continuidade de geração.
+- 18 bens, 15 tipos de empresa, gestão de equipe, marketing, qualidade, produtos e finanças fictícias.
+- 20 atividades básicas e 26 conquistas.
+- Múltiplas vidas, salvamento automático local, exportação e importação de backups JSON.
+- Aplicativo web instalável em navegadores compatíveis, com suporte a cache offline após o primeiro carregamento.
+- Modo Livre com editor de idade/atributos, ações ilimitadas e dinheiro fictício extra. Pode alternar de modo durante a partida.
 
-- Personagem personalizável, 17 cidades brasileiras, origens familiares e dois modos.
-- Diário de vida, envelhecimento, eventos narrativos, seis indicadores, fama e talento.
-- Educação, 8 graduações, 21 profissões, desempenho, promoções e aposentadoria.
-- Família, amizades, namoro, casamento, filhos, adoção, animais e legado.
-- Patrimônio, imóveis, veículos, negócios, dívidas e investimentos fictícios.
-- 20 atividades, mudança de cidade, habilitação e 13 conquistas.
-- Múltiplas histórias com salvamento automático local e exportação JSON.
-- Modo livre: ações ilimitadas, editor de atributos e idade, dinheiro fictício adicional.
-- Interface responsiva, sem dependências externas, anúncios ou microtransações.
-
-Algumas opções dependem da idade, habilidade ou saldo fictício do personagem, não de pagamentos reais. Todos os recursos foram criados para este projeto. O jogo é uma simulação ficcional de entretenimento e não oferece aconselhamento financeiro ou de saúde.
+Todas as opções implementadas são gratuitas; algumas dependem da idade, habilidade, condição ou saldo fictício do personagem. O jogo não inclui compras internas, anúncios, coleta de dados nem dinheiro real. Os sistemas de saúde, política, economia e consequências legais são exclusivamente ficcionais e não são aconselhamento profissional.
 
 ## Desenvolvimento
 
-Sirva os arquivos estáticos em qualquer servidor HTTP. Por exemplo:
+Sem dependências externas. Sirva os arquivos estáticos em qualquer servidor HTTP:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Depois abra http://localhost:8000. Não é necessário instalar dependências, configurar banco de dados nem fornecer chaves de API. Os dados de jogo são mantidos no armazenamento local do navegador.
+Abra http://localhost:8000. Execute os testes do motor com Node.js:
+
+```sh
+node tests/engine.test.cjs
+```
+
+O armazenamento é local, compatível com as vidas da versão 1.0. Os backups podem ser importados em outro navegador. O aplicativo não possui sincronização em nuvem.
