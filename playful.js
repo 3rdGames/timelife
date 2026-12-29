@@ -85,8 +85,9 @@ function attachPlayfulUI(){
    panels[0].before(switcher);setSection(selected)
  }
  // Listas grandes começam pequenas; pesquisa por nome e expansão sob demanda.
- for(const [n,listEl] of Array.from(main.querySelectorAll('.list')).entries()){
-   const rows=Array.from(listEl.children).filter(e=>e.classList.contains('list-item'));if(rows.length<8)continue;
+ for(const [n,listEl] of Array.from(main.querySelectorAll('.list,.cards')).entries()){
+   const rows=Array.from(listEl.children).filter(e=>e.classList.contains('list-item')||e.classList.contains('action'));if(rows.length<8)continue;
+   if(listEl.classList.contains('cards')){rows.sort((a,b)=>Number(a.disabled)-Number(b.disabled));rows.forEach(r=>listEl.append(r))}
    const key=scope+':'+n,prev=listSelections[key]||{query:'',limit:6};
    const filter=document.createElement('div');filter.className='list-search';
    const input=document.createElement('input');input.type='search';input.placeholder='Buscar opção…';input.setAttribute('aria-label','Buscar nesta lista');input.value=prev.query;
