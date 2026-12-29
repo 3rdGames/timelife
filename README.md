@@ -38,3 +38,10 @@ node tests/engine.test.cjs
 ```
 
 O armazenamento é local, compatível com as vidas da versão 1.0. Os backups podem ser importados em outro navegador. O aplicativo não possui sincronização em nuvem.
+
+## Versão 3.0 — TimeLife animado
+
+- Interface lúdica e responsiva, com avatar animado que acompanha a idade e a felicidade, cenário por fase da vida e confete de aniversário.
+- Personalização de pele, cabelo, roupa e óculos; navegação em cinco abas e categorias compactas, com pesquisa nas listas extensas.
+- História Família por padrão; o tipo Completo preserva os dilemas legais simulados. Todos os recursos continuam gratuitos.
+- Compatibilidade com as vidas salvas das versões anteriores e com o backup local. Animações respeitam a preferência por movimento reduzido.

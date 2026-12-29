@@ -3,7 +3,7 @@ const elements={};const get=id=>elements[id]??=({innerHTML:'',textContent:'',dat
 const storage={};
 const ctx={console,Intl,Math,Date,JSON,Number,Array,Object,Set,String,Boolean,structuredClone,setTimeout:()=>0,clearTimeout:()=>{},window:{scrollTo(){}},document:{querySelector:get,addEventListener(){}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v}};
 vm.createContext(ctx);
-for(const file of ['world.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
+for(const file of ['world.js','playful.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
 const run=x=>vm.runInContext(x,ctx);
 run("close();createLife({name:'Teste TimeLife',gender:'Masculino',city:cities[0],origin:'rica',mode:'livre'})");
 assert.equal(run('s.age'),0);assert.equal(run('s.projects'),0);
@@ -30,7 +30,8 @@ run("enrollClub(1);clubPractice(1)");assert(run('s.clubs.includes(1)'));
 run("s.justice.sentence=1;s.job=null;");
 assert.equal(run('available(0,18)'),false);
 run("checkup();annual();s.pending=null;close()");assert.equal(run('s.justice.sentence'),0);
-for(const page of ['life','career','relationships','wealth','activities','world','achievements']){run("current='"+page+"';render()");assert(get('#main').innerHTML.includes('<h1>'))}
+for(const page of ['life','career','relationships','wealth','activities','world','achievements','more','diary']){run("current='"+page+"';render()");assert(get('#main').innerHTML.includes('<h1>'))}
+assert(run('s.audience')==='familia');run("current='world';worldSection='justice';render()");assert(!get('#main').innerHTML.includes('Justiça</button>'));run("s.audience='completo';s.look.glasses=true;");
 for(const page of ['special','politics','travel','justice','wellness','community']){run("worldSection='"+page+"';current='world';render()");assert(get('#main').innerHTML.includes('world-tabs'))}
 const backup=JSON.parse(storage['timelife.v1']);
 ctx.backup=backup;
