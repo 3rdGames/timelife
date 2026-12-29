@@ -1,5 +1,5 @@
-const CACHE='timelife-3.0.1';
-const FILES=['./','./index.html','./style.css?v=3.0','./playful.css?v=3.0','./playful.js?v=3.0.1','./world.js?v=3.0','./game.js?v=3.0','./icon.svg','./manifest.webmanifest'];
+const CACHE='timelife-4.0';
+const FILES=['./','./index.html','./style.css?v=4.0','./playful.css?v=4.0','./simple.css?v=4.0','./assets/toy-curto.webp?v=4.0','./assets/toy-longo.webp?v=4.0','./assets/toy-cacheado.webp?v=4.0','./assets/toy-careca.webp?v=4.0','./playful.js?v=4.0','./world.js?v=4.0','./game.js?v=4.0','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('timelife-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;

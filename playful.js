@@ -18,47 +18,73 @@ function ensurePlayful(l){
  return l
 }
 function isFamily(l=s){return l?.audience!=='completo'}
+// Recolor original 3D toy renders at runtime, without sending personal data.
+const toyFrames=new Map(), toyColors=new Map();
+function hexRGB(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+function toyFrame(style){if(!toyFrames.has(style))toyFrames.set(style,new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;let cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);resolve(cx.getImageData(0,0,cv.width,cv.height))};img.onerror=reject;img.src='./assets/toy-'+style+'.webp?v=4.0'}));return toyFrames.get(style)}
+async function paintToy(canvas){
+ const d=canvas.dataset,key=[d.style,d.skin,d.hair,d.shirt,d.glasses].join(':');
+ try{let result=toyColors.get(key);if(!result){
+   const base=await toyFrame(d.style), colors=[hexRGB(d.skin),hexRGB(d.hair),hexRGB(d.shirt)];const cv=document.createElement('canvas');cv.width=base.width;cv.height=base.height;const cx=cv.getContext('2d');const img=cx.createImageData(base.width,base.height);img.data.set(base.data);const out=img.data;
+   for(let i=0;i<out.length;i+=4){if(!out[i+3])continue;const r=out[i],g=out[i+1],b=out[i+2],high=Math.max(r,g,b),low=Math.min(r,g,b),second=r+g+b-high-low,idx=high===r?0:high===g?1:2,strength=Math.max(0,Math.min(1,(high-second-8)/28));
+     if(high<24||!strength)continue;const shade=high/220,light=Math.max(0,(shade-1)*.52);for(let j=0;j<3;j++){const v=colors[idx][j],target=Math.max(0,Math.min(255,v*Math.min(shade,1.06)+(255-v)*light));out[i+j]=out[i+j]*(1-strength)+target*strength}
+   }
+   cx.putImageData(img,0,0);
+   if(d.glasses==='true'){cx.lineWidth=4.5;cx.strokeStyle='#3d3648';cx.beginPath();cx.ellipse(116,118,19,20,-.11,0,Math.PI*2);cx.ellipse(171,122,20,20,-.07,0,Math.PI*2);cx.stroke();cx.beginPath();cx.moveTo(135,119);cx.quadraticCurveTo(144,114,151,121);cx.stroke()}
+   result=cv;if(toyColors.size>64)toyColors.clear();toyColors.set(key,result)
+ }canvas.width=result.width;canvas.height=result.height;canvas.getContext('2d').drawImage(result,0,0);canvas.classList.add('ready');canvas.parentElement.classList.add('ready');
+ }catch{canvas.parentElement.classList.add('failed')}
+}
+function hydrateToons(){if(typeof document.querySelectorAll!=='function')return;document.querySelectorAll('canvas[data-style]:not(.ready)').forEach(paintToy)}
 function toon(l,extra=''){
- ensurePlayful(l);const a=l.age||0,k=l.look;const baby=a<4,kid=a>=4&&a<13,senior=a>=65;
- let hair=senior?'#bec3cc':looks.hair[k.hair][1];const style=baby?'curto':k.style;
- const mood=l.happiness<35?'sad':l.happiness>76?'happy':'neutral';
- const styles='--skin:'+looks.skin[k.skin][1]+';--hair:'+hair+';--shirt:'+looks.shirt[k.shirt][1];
- return '<div class="toon-wrap '+(baby?'baby':kid?'kid':senior?'senior':'grown')+' '+extra+'" role="img" aria-label="Personagem animado"><div class="toon '+mood+' '+style+'" style="'+styles+'"><div class="toon-shadow"></div><div class="toon-hair-back"></div><div class="toon-arm left"></div><div class="toon-arm right"></div><div class="toon-legs"><i></i><i></i></div><div class="toon-body"><i class="shirt-star">✦</i></div><div class="toon-neck"></div><div class="toon-ear left"></div><div class="toon-ear right"></div><div class="toon-head"><div class="toon-hair"><i></i><i></i><i></i></div><div class="toon-brows"><i></i><i></i></div><div class="toon-eyes"><i></i><i></i></div>'+(k.glasses?'<div class="toon-glasses"><i></i><i></i></div>':'')+'<div class="toon-nose"></div><div class="toon-cheeks"><i></i><i></i></div><div class="toon-mouth"></div></div></div></div>'
+ ensurePlayful(l);const a=l.age||0,k=l.look,baby=a<4,kid=a>=4&&a<13,senior=a>=65;
+ const hair=senior?'#c5c8cf':looks.hair[k.hair][1],mood=l.happiness<35?'sad':l.happiness>76?'happy':'neutral';
+ return '<div class="vinyl-wrap '+(baby?'baby':kid?'kid':senior?'senior':'grown')+' '+mood+' '+extra+'" role="img" aria-label="Boneco colecionável animado"><span class="vinyl-loading" aria-hidden="true">✨</span><canvas class="vinyl-toy" width="320" height="320" data-style="'+k.style+'" data-skin="'+looks.skin[k.skin][1]+'" data-hair="'+hair+'" data-shirt="'+looks.shirt[k.shirt][1]+'" data-glasses="'+k.glasses+'"></canvas></div>'
 }
 function stageScene(l){
  const stage=l.age<6?'baby':l.age<18?'school':l.age<60?'adult':'senior';
- const badge=stage==='baby'?'🌱 Descobrindo o mundo':stage==='school'?'🎒 Tempo de aprender':stage==='adult'?'🌎 O mundo é seu':'🌻 Colhendo memórias';
- const place=stage==='school'?'📚':stage==='adult'?'🏡':stage==='senior'?'🌼':'🧸';
- const celebrating=lastStageKey===l.id&&l.age>lastStageAge;
- lastStageKey=l.id;lastStageAge=l.age;
- return '<div class="stage '+stage+(celebrating?' celebrating':'')+'"><div class="stage-sun"></div><div class="cloud cloud-one"></div><div class="cloud cloud-two"></div><div class="stage-hill hill-one"></div><div class="stage-hill hill-two"></div><div class="stage-lawn"></div><span class="stage-prop prop-one">'+place+'</span><span class="stage-prop prop-two">'+(stage==='adult'?'🌳':stage==='school'?'🏫':'🌷')+'</span><span class="stage-badge">'+E(badge)+'</span><div class="stage-character">'+toon(l)+'</div><span class="stage-star star-one">✦</span><span class="stage-star star-two">✧</span><span class="stage-star star-three">✦</span>'+(celebrating?'<div class="confetti" aria-hidden="true">'+Array.from({length:18},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>':'')+'</div>'
+ const celebrating=lastStageKey===l.id&&l.age>lastStageAge;lastStageKey=l.id;lastStageAge=l.age;
+ return '<div class="stage toy-stage '+stage+(celebrating?' celebrating':'')+'"><div class="toy-orb"></div><div class="toy-platform"></div><span class="stage-star star-one">✦</span><span class="stage-star star-two">✧</span><span class="stage-star star-three">✦</span><button class="toy-tap" data-act="'+register(avatarForm)+'" aria-label="Personalizar meu boneco">'+toon(l)+'</button><button class="toy-edit" data-act="'+register(avatarForm)+'" aria-label="Editar boneco">🎨</button>'+(celebrating?'<div class="confetti" aria-hidden="true">'+Array.from({length:28},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div>':'')+'</div>'
 }
 function statusChip(ico,label,val,cls){return '<div class="status-chip '+cls+'"><span class="chip-emoji">'+ico+'</span><div><span>'+E(label)+'</span><strong>'+val+'%</strong></div><div class="chip-fill"><i style="width:'+val+'%"></i></div></div>'}
 function statDialog(){openDialog('Como você está?','<div class="all-stats">'+[['💚','Saúde',s.health,'green'],['😊','Alegria',s.happiness,'yellow'],['🧠','Inteligência',s.intelligence,'blue'],['✨','Aparência',s.appearance,'pink'],['💪','Condicionamento',s.fitness,'green'],['🤝','Reputação',s.reputation,'purple'],['🌟','Fama',s.fame,'yellow'],['🎨','Talento',s.art,'pink']].map(x=>statusChip(...x)).join('')+'</div>')}
 function momentIcon(type){return ({good:'🌟',bad:'🌧️',family:'💗',money:'🪙',school:'📚',work:'💼',info:'💬'}[type]||'💬')}
 function momentRows(events){return events.map(ev=>'<div class="moment"><span class="moment-icon '+E(ev.type)+'">'+momentIcon(ev.type)+'</span><div><small>'+ageText(ev.age)+'</small><p>'+E(ev.text)+'</p></div></div>').join('')}
 function bigTile(ico,title,sub,fn,cls='purple'){return '<button class="big-tile '+cls+'" data-act="'+register(fn)+'"><span class="tile-icon">'+ico+'</span><div><b>'+E(title)+'</b><small>'+E(sub)+'</small></div><span class="tile-arrow">›</span></button>'}
+function menuTile(ico,label,fn,cls='purple'){return '<button class="menu-tile '+cls+'" data-act="'+register(fn)+'"><span class="menu-icon">'+ico+'</span><b>'+E(label)+'</b><span class="menu-arrow">›</span></button>'}
 function playfulLife(){
- const age=ageText(s.age),short=s.name.split(' ')[0];
- const primary=s.dead?btn('🌱 Começar outra vida',newForm,'birthday-btn'):btn('🎂 Fazer aniversário  +1 ano',annual,'birthday-btn');
- const body='<section class="play-home"><div class="player-top"><div><span class="hello">Olá, '+E(short)+'!</span><h1>'+E(s.name)+'</h1><p>📍 '+E(s.city)+'</p></div><div class="age-bubble"><strong>'+s.age+'</strong><small>'+(s.age===1?'ano':'anos')+'</small></div></div>'+stageScene(s)+'<div class="birthday-area">'+primary+(s.dead?'<p class="tiny-note">Sua história ficou guardada.</p>':'<p class="tiny-note">'+(s.mode==='livre'?'✨ Modo livre':Math.max(0,5-s.yearActions)+' ações restantes neste ano')+'</p>')+'</div>'+(s.dead&&s.relations.some(r=>r.type==='Filho(a)'&&r.alive)?btn('🌱 Continuar o legado',legacy,'secondary'):'')+'</section>';
- const stats='<section class="mini-stats"><div class="status-grid">'+statusChip('💚','Saúde',s.health,'green')+statusChip('😊','Alegria',s.happiness,'yellow')+statusChip('🧠','Inteligência',s.intelligence,'blue')+'</div>'+btn('Todos os atributos ›',statDialog,'text-button')+'</section>';
- let tiles=s.dead?[bigTile('📔','Diário da vida','Revisite sua história',()=>navigate('diary'),'peach'),bigTile('🏆','Conquistas','Veja suas vitórias',()=>navigate('achievements'),'purple')]:
- [bigTile('🎈','O que fazer?','Escolha uma diversão',()=>navigate('activities'),'peach'),bigTile('💗','Pessoas','Amigos e família',()=>navigate('relationships'),'mint'),bigTile(s.age<18?'🎒':'💼',s.age<18?'Aprender':'Carreira',s.age<18?'Escola e talentos':'Seu futuro profissional',()=>navigate('career'),'blue'),bigTile('🌍','Explorar','Descubra novos caminhos',()=>navigate('world'),'purple')];
- const actions='<section class="home-actions"><h2>'+(s.dead?'Minhas lembranças':'O que vamos fazer?')+'</h2><div class="tile-grid">'+tiles.join('')+'</div></section>';
- const recent='<section class="moments-card"><div class="section-head"><h2>Meus momentos</h2>'+btn('Ver diário ›',()=>navigate('diary'),'text-button')+'</div>'+momentRows([...s.log].reverse().slice(0,3))+'</section>';
- return body+stats+actions+recent
+ const primary=s.dead?btn('🌱 Nova vida',newForm,'birthday-btn'):btn('🎂  +1 ano',annual,'birthday-btn');
+ const body='<section class="play-home"><div class="player-top"><div><h1>'+E(s.name)+'</h1><p>'+E(phase(s.age))+'</p></div><div class="age-bubble"><strong>'+s.age+'</strong><small>'+(s.age===1?'ano':'anos')+'</small></div></div>'+stageScene(s)+'<div class="birthday-area">'+primary+'</div>'+(s.dead&&s.relations.some(r=>r.type==='Filho(a)'&&r.alive)?btn('🌱 Continuar o legado',legacy,'secondary'):'')+'</section>';
+ const stats='<button class="mini-stats stats-touch" data-act="'+register(statDialog)+'" aria-label="Ver todos os atributos"><div class="status-grid">'+statusChip('💚','Saúde',s.health,'green')+statusChip('😊','Alegria',s.happiness,'yellow')+statusChip('🧠','Inteligência',s.intelligence,'blue')+'</div></button>';
+ const latest=[...s.log].reverse().find(e=>e.type!=='money')||s.log.at(-1);
+ const recent=latest?'<button class="latest-card" data-act="'+register(()=>navigate('diary'))+'"><span class="latest-icon">'+momentIcon(latest.type)+'</span><span class="latest-text"><small>Minha história</small><b>'+E(latest.text)+'</b></span><span class="menu-arrow">›</span></button>':'';
+ return body+stats+recent
 }
-function playfulDiary(){return title('Meu diário','Cada momento faz parte de quem você é.')+panel('Minha história','<div class="diary-list">'+momentRows([...s.log].reverse())+'</div>',s.log.length+' momentos')}
-function moreView(){return title('Mais diversão','Escolha outra parte da sua história.')+'<div class="tile-grid more-grid">'+[
- ['💼','Carreira','Estudo e profissões','career','blue'],['🪙','Patrimônio','Dinheiro, bens e negócios','wealth','yellow'],['🏆','Conquistas','Colecione seus troféus','achievements','purple'],['📔','Meu diário','Relembre a sua vida','diary','peach']
- ].map(([i,n,d,key,cls])=>bigTile(i,n,d,()=>navigate(key),cls)).join('')+bigTile('🎨','Meu personagem','Mude o visual',avatarForm,'pink')+bigTile('🌱','Minhas vidas','Crie ou continue outra história',livesForm,'mint')+bigTile('⚙️','Configurações','Temas, modos e backup',settings,'blue')+'</div>'}
+function playfulDiary(){return title('Meu diário','')+panel('Minha história','<div class="diary-list">'+momentRows([...s.log].reverse())+'</div>',s.log.length+' momentos')}
+let actionGroupKey='fun';
+const actionGroups={
+ fun:{name:'Diversão',ico:'🎮',keys:['play','park','game','art','music','photo','garden','cook','festival'],color:'peach'},
+ care:{name:'Cuidados',ico:'💚',keys:['health','meditate','exercise','sport','makeover','fashion'],color:'mint'},
+ learn:{name:'Estudo e trabalho',ico:'🎒',keys:['study','course','language','content','volunteer'],color:'blue'},
+ explore:{name:'Explorar',ico:'🌎',keys:['travel'],color:'purple'}
+};
+function actionHub(){return title('O que fazer?','')+'<div class="simple-menu">'+Object.entries(actionGroups).map(([key,v])=>menuTile(v.ico,v.name,()=>{actionGroupKey=key;navigate('actiongroup')},v.color)).join('')+'</div>'}
+function actionGroupView(){
+ const group=actionGroups[actionGroupKey]||actionGroups.fun;
+ let options=group.keys.filter(key=>activityData[key]);const rows=options.map(key=>{const [ico,name,desc,cost,min]=activityData[key];return {eligible:s.age>=min,html:card(ico,name,'',()=>runActivity(key),cost?money(cost):'',s.dead||s.age<min||s.cash<cost),locked:card(ico,name,'',()=>runActivity(key),(min?min+'+ anos':'')+(cost?' · '+money(cost):''),s.dead||s.age<min||s.cash<cost)}});
+ const ready=rows.filter(r=>r.eligible),later=rows.filter(r=>!r.eligible);
+ let extra=actionGroupKey==='learn'?menuTile('🎓','Escola e profissão',()=>navigate('career'),'blue'):actionGroupKey==='explore'?menuTile('🌍','Mundo e viagens',()=>navigate('world'),'purple')+menuTile('🧳','Outras opções',()=>navigate('allactivities'),'peach'):'';
+ return '<div class="back-row">'+btn('‹ Voltar',()=>navigate('activities'),'back-btn')+'</div>'+title(group.name,'')+'<div class="simple-menu">'+extra+'</div>'+(ready.length?'<div class="simple-action-grid">'+ready.map(r=>r.html).join('')+'</div>':extra?'':'<div class="empty">Novas ações aparecem conforme você cresce.</div>')+(later.length?'<details class="future-actions"><summary>Quando eu crescer</summary><div class="simple-action-grid">'+later.map(r=>r.locked).join('')+'</div></details>':'')
+}
+function moreView(){return title('Mais','')+'<div class="simple-menu">'+[
+ ['🪙','Meu dinheiro','wealth','yellow'],['🏆','Conquistas','achievements','purple'],['📔','Meu diário','diary','peach']
+ ].map(([i,n,key,cls])=>menuTile(i,n,()=>navigate(key),cls)).join('')+menuTile('🎨','Meu boneco',avatarForm,'pink')+menuTile('🌱','Minhas vidas',livesForm,'mint')+menuTile('⚙️','Configurações',settings,'blue')+'</div>'}
 function avatarForm(){
  if(!s)return;ensurePlayful(s);const original=s.look;
  openDialog('Meu personagem','<div class="avatar-preview" id="avatarPreview">'+toon(s)+'</div><form class="form" id="avatarForm"><div class="forms-grid">'+
  [['skin','Tom de pele'],['hair','Cor do cabelo'],['shirt','Roupa']].map(([k,label])=>'<label>'+label+'<select name="'+k+'">'+looks[k].map(([name],i)=>'<option value="'+i+'" '+(i===original[k]?'selected':'')+'>'+E(name)+'</option>').join('')+'</select></label>').join('')+
  '<label>Cabelo<select name="style">'+[['curto','Curto'],['longo','Longo'],['cacheado','Cacheado'],['careca','Sem cabelo']].map(([k,label])=>'<option value="'+k+'" '+(k===original.style?'selected':'')+'>'+label+'</option>').join('')+'</select></label></div><label class="check-line"><input type="checkbox" name="glasses" '+(original.glasses?'checked':'')+'> Usar óculos</label><button class="primary">Salvar meu visual ✓</button></form>');
- const form=$('#avatarForm'),preview=()=>{const d=new FormData(form);const l={...s,look:{skin:Number(d.get('skin')),hair:Number(d.get('hair')),shirt:Number(d.get('shirt')),style:String(d.get('style')),glasses:d.has('glasses')}};$('#avatarPreview').innerHTML=toon(l);return l.look};
+ const form=$('#avatarForm'),preview=()=>{const d=new FormData(form);const l={...s,look:{skin:Number(d.get('skin')),hair:Number(d.get('hair')),shirt:Number(d.get('shirt')),style:String(d.get('style')),glasses:d.has('glasses')}};$('#avatarPreview').innerHTML=toon(l);hydrateToons();return l.look};
  form.onchange=preview;form.onsubmit=e=>{e.preventDefault();s.look=preview();close();save();render();toast('Seu novo visual está pronto!')}
 }
 function audienceForm(){if(!s)return;openDialog('Tipo de história','<p class="subtitle">Escolha as experiências que deseja encontrar nesta vida. O modo Livre ou História é uma configuração separada.</p><div class="choice-list">'+[
@@ -72,9 +98,9 @@ function playfulNewForm(){const generated=person();const example={name:generated
 }
 function attachPlayfulUI(){
  if(typeof document.createElement!=='function')return;
- const wallet=$('#topWallet');if(wallet){wallet.hidden=!s;wallet.textContent=s?'🪙 '+money(s.cash):''}
- if(!s)return;
- const main=$('#main');if(!main||current==='life'||current==='more'||current==='diary')return;
+ const wallet=$('#topWallet');if(wallet){wallet.hidden=!s||s.age<10;wallet.textContent=s?'🪙 '+money(s.cash):''}
+ hydrateToons();if(!s)return;
+ const main=$('#main');if(!main||['life','more','diary','activities','actiongroup'].includes(current))return;
  const scope=current==='world'?'world:'+worldSection:current;
  const panels=Array.from(main.querySelectorAll(':scope > .panel'));
  if(panels.length>1){
@@ -88,12 +114,12 @@ function attachPlayfulUI(){
  for(const [n,listEl] of Array.from(main.querySelectorAll('.list,.cards')).entries()){
    const rows=Array.from(listEl.children).filter(e=>e.classList.contains('list-item')||e.classList.contains('action'));if(rows.length<8)continue;
    if(listEl.classList.contains('cards')){rows.sort((a,b)=>Number(a.disabled)-Number(b.disabled));rows.forEach(r=>listEl.append(r))}
-   const key=scope+':'+n,prev=listSelections[key]||{query:'',limit:6};
+   const key=scope+':'+n,prev=listSelections[key]||{query:'',limit:4};
    const filter=document.createElement('div');filter.className='list-search';
    const input=document.createElement('input');input.type='search';input.placeholder='Buscar opção…';input.setAttribute('aria-label','Buscar nesta lista');input.value=prev.query;
    filter.append(input);listEl.before(filter);
    const expand=document.createElement('button');expand.type='button';expand.className='secondary show-more';listEl.after(expand);
-   const refresh=()=>{const q=input.value.trim().toLocaleLowerCase('pt-BR');const matches=rows.filter(r=>r.textContent.toLocaleLowerCase('pt-BR').includes(q));rows.forEach(r=>r.hidden=true);matches.slice(0,prev.limit).forEach(r=>r.hidden=false);expand.hidden=matches.length<=prev.limit;expand.textContent='Ver mais '+Math.min(6,Math.max(0,matches.length-prev.limit))+' opções ↓';listSelections[key]={query:input.value,limit:prev.limit}};
-   input.addEventListener('input',()=>{prev.limit=6;refresh()});expand.onclick=()=>{prev.limit+=6;refresh()};refresh()
+   const refresh=()=>{const q=input.value.trim().toLocaleLowerCase('pt-BR');const matches=rows.filter(r=>r.textContent.toLocaleLowerCase('pt-BR').includes(q));rows.forEach(r=>r.hidden=true);matches.slice(0,prev.limit).forEach(r=>r.hidden=false);expand.hidden=matches.length<=prev.limit;expand.textContent='Ver mais '+Math.min(4,Math.max(0,matches.length-prev.limit))+' opções ↓';listSelections[key]={query:input.value,limit:prev.limit}};
+   input.addEventListener('input',()=>{prev.limit=4;refresh()});expand.onclick=()=>{prev.limit+=4;refresh()};refresh()
  }
 }

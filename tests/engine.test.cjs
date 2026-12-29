@@ -6,7 +6,7 @@ vm.createContext(ctx);
 for(const file of ['world.js','playful.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
 const run=x=>vm.runInContext(x,ctx);
 run("close();createLife({name:'Teste TimeLife',gender:'Masculino',city:cities[0],origin:'rica',mode:'livre'})");
-assert.equal(run('s.age'),0);assert.equal(run('s.projects'),0);
+assert.equal(run('s.age'),0);assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
 run("for(let i=0;i<18;i++){annual();if(s.pending!==null){const event=scenarios.find(x=>x.id===s.pending);apply(event.choices[0][1]);s.pending=null;close()}}");
 assert.equal(run('s.age'),18);
 run("s.cash=100000000;s.intelligence=100;s.art=100;s.fitness=100;s.reputation=100;s.fame=100;s.schoolGrade=100;current='career';render()");
@@ -30,7 +30,7 @@ run("enrollClub(1);clubPractice(1)");assert(run('s.clubs.includes(1)'));
 run("s.justice.sentence=1;s.job=null;");
 assert.equal(run('available(0,18)'),false);
 run("checkup();annual();s.pending=null;close()");assert.equal(run('s.justice.sentence'),0);
-for(const page of ['life','career','relationships','wealth','activities','world','achievements','more','diary']){run("current='"+page+"';render()");assert(get('#main').innerHTML.includes('<h1>'))}
+for(const page of ['life','career','relationships','wealth','activities','world','achievements','more','diary','actiongroup','allactivities']){run("current='"+page+"';render()");assert(get('#main').innerHTML.includes('<h1>'))}
 assert(run('s.audience')==='familia');run("current='world';worldSection='justice';render()");assert(!get('#main').innerHTML.includes('Justiça</button>'));run("s.audience='completo';s.look.glasses=true;");
 for(const page of ['special','politics','travel','justice','wellness','community']){run("worldSection='"+page+"';current='world';render()");assert(get('#main').innerHTML.includes('world-tabs'))}
 const backup=JSON.parse(storage['timelife.v1']);

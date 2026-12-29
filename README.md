@@ -45,3 +45,10 @@ O armazenamento é local, compatível com as vidas da versão 1.0. Os backups po
 - Personalização de pele, cabelo, roupa e óculos; navegação em cinco abas e categorias compactas, com pesquisa nas listas extensas.
 - História Família por padrão; o tipo Completo preserva os dilemas legais simulados. Todos os recursos continuam gratuitos.
 - Compatibilidade com as vidas salvas das versões anteriores e com o backup local. Animações respeitam a preferência por movimento reduzido.
+
+## Versão 4.0 — coleção de bonecos 3D
+
+- Boneco colecionável original renderizado no Blender, recolorido no dispositivo; quatro estilos de cabelo, pele, roupa e óculos personalizáveis.
+- Tela inicial enxuta: nome, idade, boneco, avanço anual, três indicadores e último momento. Quatro abas e atividades agrupadas por tema.
+- Tipografia ampliada, controles maiores, opções futuras recolhidas e animações com preferência por movimento reduzido.
+- Código fonte do boneco em tools/render_toy.py; imagens WebP em assets/. Progresso anterior preservado.
