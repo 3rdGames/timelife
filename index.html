@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172e31"><meta name="description" content="TimeLife — simule uma vida, faça escolhas e escreva sua própria história.">
+<title>TimeLife | 3rdGames</title><link rel="stylesheet" href="style.css"><link rel="icon" href="icon.svg" type="image/svg+xml"></head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">T<span>✦</span></span><div>Time<span>Life</span><small>3RDGAMES</small></div></div>
+  <div class="top-right"><span class="save-status" id="saveStatus">Progresso salvo neste aparelho</span><button class="icon-btn" id="settings" aria-label="Configurações" title="Configurações">⚙</button></div>
+</header>
+<div class="layout">
+<aside class="side">
+  <div class="profile" id="profile"></div>
+  <nav aria-label="Áreas da vida" id="nav"></nav>
+  <div class="side-bottom"><button class="subtle" id="newLife">＋ Outra vida</button><button class="subtle" id="lives">▤ Minhas vidas</button></div>
+</aside>
+<main id="main" tabindex="-1"></main>
+<aside class="right" id="right"></aside>
+</div>
+<footer class="mobile-bottom"><nav id="mobileNav" aria-label="Navegação móvel"></nav></footer>
+<dialog id="dialog"><div class="dialog-top"><h2 id="dialogTitle"></h2><button class="icon-btn" id="closeDialog" aria-label="Fechar">×</button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="game.js"></script></body></html>
