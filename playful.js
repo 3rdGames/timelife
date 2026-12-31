@@ -3,7 +3,7 @@
 const looks={
  skin:[['Dourada','#efbb8b'],['Clara','#ffd4ae'],['Morena','#be8055'],['Escura','#8b573d'],['Rosada','#f2a99a']],
  hair:[['Castanho','#533625'],['Preto','#252638'],['Loiro','#d99c36'],['Ruivo','#aa4d35'],['Grisalho','#c5c8cf']],
- shirt:[['Azul','#4899fa'],['Coral','#ff776d'],['Verde','#55c9a0'],['Roxo','#896cf5'],['Amarelo','#ffca4c'],['Rosa','#ec83b8']]
+ shirt:[['Azul','#4899fa'],['Coral','#ff776d'],['Verde','#55c9a0'],['Roxo','#896cf5'],['Amarelo','#ffca4c'],['Rosa','#ec83b8'],['Branco','#f3f2f0'],['Preto','#303241'],['Vermelho','#d64054'],['Turquesa','#26aab1'],['Marrom','#946447'],['Lavanda','#bdadeb']]
 };
 const lookDefaults={skin:0,hair:0,shirt:0,style:'curto',glasses:false};
 let lastStageKey='',lastStageAge=-1,sectionSelections={},listSelections={};
@@ -39,7 +39,7 @@ function hydrateToons(){if(typeof document.querySelectorAll!=='function')return;
 function toon(l,extra=''){
  ensurePlayful(l);const a=l.age||0,k=l.look,baby=a<4,kid=a>=4&&a<13,senior=a>=65;
  const hair=senior?'#c5c8cf':looks.hair[k.hair][1],mood=l.happiness<35?'sad':l.happiness>76?'happy':'neutral';
- return '<div class="vinyl-wrap '+(baby?'baby':kid?'kid':senior?'senior':'grown')+' '+mood+' '+extra+'" role="img" aria-label="Boneco colecionável animado"><span class="vinyl-loading" aria-hidden="true">✨</span><canvas class="vinyl-toy" width="320" height="320" data-style="'+k.style+'" data-skin="'+looks.skin[k.skin][1]+'" data-hair="'+hair+'" data-shirt="'+looks.shirt[k.shirt][1]+'" data-glasses="'+k.glasses+'"></canvas></div>'
+ return '<div class="vinyl-wrap '+(baby?'baby':kid?'kid':a<18?'teen':senior?'senior':'grown')+' '+mood+' '+extra+'" role="img" aria-label="Boneco colecionável animado"><span class="vinyl-loading" aria-hidden="true">✨</span><canvas class="vinyl-toy" width="320" height="320" data-style="'+k.style+'" data-skin="'+looks.skin[k.skin][1]+'" data-hair="'+hair+'" data-shirt="'+looks.shirt[k.shirt][1]+'" data-glasses="'+k.glasses+'"></canvas></div>'
 }
 function stageScene(l){
  const stage=l.age<6?'baby':l.age<18?'school':l.age<60?'adult':'senior';
@@ -73,11 +73,11 @@ function actionGroupView(){
  const group=actionGroups[actionGroupKey]||actionGroups.fun;
  let options=group.keys.filter(key=>activityData[key]);const rows=options.map(key=>{const [ico,name,desc,cost,min]=activityData[key];return {eligible:s.age>=min,html:card(ico,name,'',()=>runActivity(key),cost?money(cost):'',s.dead||s.age<min||s.cash<cost),locked:card(ico,name,'',()=>runActivity(key),(min?min+'+ anos':'')+(cost?' · '+money(cost):''),s.dead||s.age<min||s.cash<cost)}});
  const ready=rows.filter(r=>r.eligible),later=rows.filter(r=>!r.eligible);
- let extra=actionGroupKey==='learn'?menuTile('🎓','Escola e profissão',()=>navigate('career'),'blue'):actionGroupKey==='explore'?menuTile('🌍','Mundo e viagens',()=>navigate('world'),'purple')+menuTile('🧳','Outras opções',()=>navigate('allactivities'),'peach'):'';
+ let extra=actionGroupKey==='fun'?menuTile('🧩','Jogar minijogos',()=>navigate('minigames'),'purple'):actionGroupKey==='learn'?menuTile('🎓','Escola e profissão',()=>navigate('career'),'blue'):actionGroupKey==='explore'?menuTile('🌍','Mundo e viagens',()=>navigate('world'),'purple')+menuTile('🧳','Outras opções',()=>navigate('allactivities'),'peach'):'';
  return '<div class="back-row">'+btn('‹ Voltar',()=>navigate('activities'),'back-btn')+'</div>'+title(group.name,'')+'<div class="simple-menu">'+extra+'</div>'+(ready.length?'<div class="simple-action-grid">'+ready.map(r=>r.html).join('')+'</div>':extra?'':'<div class="empty">Novas ações aparecem conforme você cresce.</div>')+(later.length?'<details class="future-actions"><summary>Quando eu crescer</summary><div class="simple-action-grid">'+later.map(r=>r.locked).join('')+'</div></details>':'')
 }
 function moreView(){return title('Mais','')+'<div class="simple-menu">'+[
- ['🪙','Meu dinheiro','wealth','yellow'],['🏆','Conquistas','achievements','purple'],['📔','Meu diário','diary','peach']
+ ['🪙','Meu dinheiro','wealth','yellow'],['🎮','Minijogos','minigames','blue'],['🏆','Conquistas','achievements','purple'],['📔','Meu diário','diary','peach']
  ].map(([i,n,key,cls])=>menuTile(i,n,()=>navigate(key),cls)).join('')+menuTile('🎨','Meu boneco',avatarForm,'pink')+menuTile('🌱','Minhas vidas',livesForm,'mint')+menuTile('⚙️','Configurações',settings,'blue')+'</div>'}
 function avatarForm(){
  if(!s)return;ensurePlayful(s);const original=s.look;
@@ -98,9 +98,9 @@ function playfulNewForm(){const generated=person();const example={name:generated
 }
 function attachPlayfulUI(){
  if(typeof document.createElement!=='function')return;
- const wallet=$('#topWallet');if(wallet){wallet.hidden=!s||s.age<10;wallet.textContent=s?'🪙 '+money(s.cash):''}
+ const wallet=$('#topWallet');if(wallet){wallet.hidden=!s||s.age<10;wallet.textContent=s?'🪙 '+money(s.cash):'';wallet.onclick=()=>{if(s)navigate('wealth')}}
  hydrateToons();if(!s)return;
- const main=$('#main');if(!main||['life','more','diary','activities','actiongroup'].includes(current))return;
+ const main=$('#main');if(!main||['life','more','diary','activities','actiongroup','wealth','investments','homes','vehicles','businessplus','minigames'].includes(current))return;
  const scope=current==='world'?'world:'+worldSection:current;
  const panels=Array.from(main.querySelectorAll(':scope > .panel'));
  if(panels.length>1){

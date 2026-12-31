@@ -3,7 +3,7 @@ const elements={};const get=id=>elements[id]??=({innerHTML:'',textContent:'',dat
 const storage={};
 const ctx={console,Intl,Math,Date,JSON,Number,Array,Object,Set,String,Boolean,structuredClone,setTimeout:()=>0,clearTimeout:()=>{},window:{scrollTo(){}},document:{querySelector:get,addEventListener(){}},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v}};
 vm.createContext(ctx);
-for(const file of ['world.js','playful.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
+for(const file of ['world.js','playful.js','lifeplus.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
 const run=x=>vm.runInContext(x,ctx);
 run("close();createLife({name:'Teste TimeLife',gender:'Masculino',city:cities[0],origin:'rica',mode:'livre'})");
 assert.equal(run('s.age'),0);assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
@@ -40,5 +40,46 @@ assert.equal(run('cleanImportedLife(backup.lives[0]).clubs.length'),1);
 run("s.pending=null;");
 run("for(let i=0;i<100&&!s.dead;i++){annual();if(s.pending!==null){s.pending=null;close()}}");
 assert(run('s.dead'));assert.equal(run('s.age'),115);
-assert(run('jobs.length===47&&courses.length===18&&challenges.length===26&&scenarios.length===41'));
-console.log('OK: vida completa, 7 áreas, 6 sistemas de mundo, progressão especial, política, saúde fictícia, clubes, justiça, importação, persistência, 47 profissões, 18 cursos, 26 conquistas e 41 eventos.');
+assert(run('jobs.length===47&&courses.length===18&&challenges.length===34&&scenarios.length===49'));
+console.log('OK: vida completa, 7 áreas, 6 sistemas de mundo, progressão especial, política, saúde fictícia, clubes, justiça, importação, persistência, 47 profissões, 18 cursos, 34 conquistas e 49 eventos.');
+// Version 5.0 economic invariants and save migration.
+run("close();createLife({name:'Teste Financeiro',gender:'Masculino',city:cities[0],origin:'media',mode:'livre'});s.age=28;s.cash=1000000;s.job={title:'Programador',salary:85000,performance:90,years:4};s.pending=null");
+run("s.cash-=10000;s.portfolio.reserva+=10000;syncInvestments();const oldNet=net();const oldPortfolio=s.investments;plusInvestmentAnnual()");
+assert(run('s.investments>=10500&&s.investments<=10800'));assert(run('net()-oldNet===s.investments-oldPortfolio'));
+run("buy(1);buy(7);s.assets[0].rentEnabled=true;s.assets[0].rentPrice=1000;");
+assert(run('s.assets[0].condition===100&&s.assets[1].trips===0'));
+run("const beforeRent=s.rentLifetime;const originalRandom=Math.random;Math.random=()=>.1;annual();Math.random=originalRandom;s.pending=null;close()");
+assert(run('s.rentLifetime>beforeRent&&s.finance.rent>0&&s.assets[0].tenant'));
+assert(run('s.finance.income>=s.finance.salary+s.finance.rent&&s.finance.returns>0'));
+assert(run('s.investments===funds.reduce((n,f)=>n+s.portfolio[f.id],0)'));
+run("s.datingPreference='Feminino';s.relations.push({...relationship('Namoro','Ana Silva',28,80),gender:'Feminino'});s.gamesPlayed=3;s.gamesWon=2;save()");
+assert(run("Object.keys(genderNames).every(g=>genderNames[g].includes(namedPerson(g).split(' ')[0]))"));
+assert(run("chooseNarrative({ ...s, justice:{sentence:1}},scenarios)===null"));
+for(const page of ['wealth','homes','vehicles','investments','businessplus','minigames']){run("current='"+page+"';render()");assert(get('#main').innerHTML.includes('<h1>'))}
+run("const imported=cleanImportedLife(s);const oldSave={...s,investments:12345};delete oldSave.portfolio;const migrated=upgradePlus(oldSave)");
+assert(run("imported.portfolio.reserva===s.portfolio.reserva&&imported.assets[0].rentEnabled&&imported.assets[0].rentPrice===1000&&imported.assets[0].tenant===s.assets[0].tenant&&imported.datingPreference==='Feminino'&&imported.gamesWon===2&&imported.relations.at(-1).gender==='Feminino'"));
+assert(run("migrated.portfolio.fundos===12345&&migrated.investments===12345"));
+console.log('OK: retorno composto, conservação de patrimônio, aluguel anual, renda, gêneros, telas novas, migração e importação v5.');
+// Exercise actual registered dialog actions for a gender-filtered match.
+run("s.pending=null;close();s.relations=s.relations.filter(r=>r.type!=='Namoro');meet('Namoro')");
+assert(get('#dialogBody').innerHTML.includes('Mulheres'));
+const firstChoice=get('#dialogBody').innerHTML.match(/data-act="(a\d+)"/)[1];
+run("actions['"+firstChoice+"']()");
+assert.equal(get('#dialogTitle').textContent,'Encontre alguém');
+assert.equal((get('#dialogBody').innerHTML.match(/Feminino ·/g)||[]).length,4);
+assert(!get('#dialogBody').innerHTML.includes('Masculino ·'));
+const encounter=get('#dialogBody').innerHTML.match(/data-act="(a\d+)"/)[1];
+run("actions['"+encounter+"']()");
+assert(run("s.relations.some(r=>r.type==='Namoro'&&r.gender==='Feminino')"));
+run("s.pending=null;close();startGame('math')");
+for(let i=0;i<3;i++){
+  const html=get('#dialogBody').innerHTML;
+  const question=html.match(/Quanto é (\d+) \+ (\d+)/);
+  const answer=Number(question[1])+Number(question[2]);
+  const choices=[...html.matchAll(/data-act="(a\d+)"[^>]*><span[^>]*>[^<]*<\/span><strong>(\d+)<\/strong>/g)];
+  const selected=choices.find(x=>Number(x[2])===answer);
+  assert(selected);
+  run("actions['"+selected[1]+"']()");
+}
+assert.equal(run('s.gamesWon'),3);assert(run('s.unlocked.includes("game3")'));
+console.log('OK: fluxo de escolha de mulher para namoro e vitória em minijogo pelos controles registrados.');
