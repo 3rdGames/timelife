@@ -71,3 +71,8 @@ O armazenamento é local, compatível com as vidas da versão 1.0. Os backups po
 
 - Seletor Família/Completo na barra principal, acima de Como jogar. Modo História (limite anual) e Livre continuam independentes.
 - Primeiro quadro da HQ apresenta uma cegonha de conto de fadas; o tutorial explica Família e Completo.
+
+## Versão 5.7 — Primeiros passos interativos
+
+- Toda nova vida começa com um tutorial obrigatório: avançar do nascimento ao primeiro ano, abrir Ações, escolher uma atividade, voltar a Vida, avançar para 2 anos e experimentar outra atividade. Um destaque ilumina os controles permitidos e uma seta orienta cada etapa.
+- O progresso do tutorial é salvo por vida; eventos narrativos mantêm prioridade e o guia retorna ao fechar o evento.

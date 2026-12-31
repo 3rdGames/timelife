@@ -37,7 +37,7 @@ function phase(n){return n<6?'Primeira infância':n<12?'Infância':n<18?'Adolesc
 function relationship(type,name,age=s.age,bond=rand(45,78)){const gender=type==='Mãe'?'Feminino':type==='Pai'?'Masculino':Object.keys(genderNames).find(g=>genderNames[g].includes(String(name||'').split(' ')[0]))||pick(Object.keys(genderNames));return {id:Math.random().toString(36).slice(2),type,name:name||namedPerson(gender),gender,age,bond,alive:true}}
 function createLife(opts){
  const wealth={simples:0,media:0,rica:1500}[opts.origin]||0;
- const l={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:opts.name,gender:opts.gender,city:opts.city,origin:opts.origin,age:0,dead:false,cash:wealth,debt:0,investments:0,health:rand(66,96),happiness:rand(52,95),intelligence:rand(35,88),appearance:rand(38,86),fitness:rand(35,75),reputation:55,fame:0,art:rand(5,20),education:0,study:null,degrees:[],job:null,retired:false,pension:0,business:null,assets:[],relations:[],pets:[],log:[],unlocked:[],yearActions:0,promotions:0,moves:0,pending:null,choiceHistory:[],mode:opts.mode,license:false,volunteers:0};
+ const l={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:opts.name,gender:opts.gender,city:opts.city,origin:opts.origin,age:0,firstSteps:'active',dead:false,cash:wealth,debt:0,investments:0,health:rand(66,96),happiness:rand(52,95),intelligence:rand(35,88),appearance:rand(38,86),fitness:rand(35,75),reputation:55,fame:0,art:rand(5,20),education:0,study:null,degrees:[],job:null,retired:false,pension:0,business:null,assets:[],relations:[],pets:[],log:[],unlocked:[],yearActions:0,promotions:0,moves:0,pending:null,choiceHistory:[],mode:opts.mode,license:false,volunteers:0};
  l.relations=[relationship('Mãe',namedPerson('Feminino'),rand(22,39),rand(65,96)),relationship('Pai',namedPerson('Masculino'),rand(23,42),rand(55,92))];if(Math.random()<.6)l.relations.push(relationship('Irmão(ã)',person(),rand(1,9),rand(45,90)));
  upgradeLife(l);l.audience=opts.audience==='completo'?'completo':'familia';ensurePlayful(l);db.lives.push(l);db.active=l.id;s=l;current='life';log('Nasci em '+s.city+'. A minha história começou!','good');log('Minha família me recebeu em um lar de origem '+({simples:'humilde',media:'classe média',rica:'abastada'}[opts.origin]||'simples')+'.','family');check();save();render();
 }
@@ -165,7 +165,7 @@ function runActivity(key){if(key==='fashion'){if(!available(300,12))return;retur
 function move(){if(!available(1500,18))return;openDialog('Mudar de cidade','<form class="form" id="moveForm"><label>Destino<select name="city">'+cities.filter(c=>c!==s.city).map(c=>'<option>'+E(c)+'</option>').join('')+'</select></label><p class="muted">Custo da mudança: R$ 1.500. Sua história e seus bens serão preservados.</p><button class="primary">Mudar de cidade</button></form>');$('#moveForm').onsubmit=e=>{e.preventDefault();let city=String(new FormData(e.target).get('city'));if(!cities.includes(city))return;close();perform({cost:1500,minAge:18,delta:{happiness:7},text:'Mudei para '+city+'.',extra:()=>{s.city=city;s.moves++}})}}
 function activitiesView(){return title('Atividades e experiências','Aproveite seu tempo para aprender, cuidar de si e explorar novas possibilidades.')+panel('Experiências',cards(Object.entries(activityData).map(([key,[ico,name,desc,cost,min]])=>card(ico,name,desc,()=>runActivity(key),(cost?money(cost):'Grátis')+(min?' · '+min+'+ anos':''),s.dead||s.age<min||s.cash<cost))))+panel('Mundo e aparência',cards([card('🧳','Mudar de cidade','Recomece em outro lugar.',move,'18+ anos · R$ 1.500',s.dead),card('🚘','Tirar habilitação','Obtenha uma licença fictícia.',()=>perform({cost:1100,minAge:18,text:'Consegui minha habilitação de motorista.',extra:()=>{s.license=true}}),'18+ anos · R$ 1.100',s.dead||s.license),card('🌟','Impulsionar carreira pública','Faça uma apresentação pública.',()=>perform({minAge:18,cost:400,delta:{fame:18,art:5,reputation:4},text:'Fiz uma apresentação pública.'}),'18+ anos · R$ 400',s.dead)]))}
 function achievements(){return title('Conquistas e legado','Celebre os marcos que tornam sua história única.')+panel('Minha coleção','<div class="money-total">'+s.unlocked.length+' / '+challenges.length+'</div><div class="bar" style="margin-bottom:15px"><i style="width:'+s.unlocked.length/challenges.length*100+'%;background:#d5b36b"></i></div><div class="list">'+challenges.map(([id,name,desc,icon])=>'<div class="achievement '+(s.unlocked.includes(id)?'':'off')+'"><span>'+icon+'</span><div><b>'+E(name)+'</b><small>'+E(desc)+'</small></div><span style="margin-left:auto;font-size:17px">'+(s.unlocked.includes(id)?'✓':'○')+'</span></div>').join('')+'</div>')+panel('Minha trajetória','<div class="metrics"><div class="metric"><small>Fama</small><strong>'+s.fame+'%</strong></div><div class="metric"><small>Talento artístico</small><strong>'+s.art+'%</strong></div><div class="metric"><small>Promoções</small><strong>'+s.promotions+'</strong></div><div class="metric"><small>Mudanças de cidade</small><strong>'+s.moves+'</strong></div><div class="metric"><small>Trabalhos voluntários</small><strong>'+s.volunteers+'</strong></div><div class="metric"><small>Carteira de motorista</small><strong>'+(s.license?'Sim':'Não')+'</strong></div></div>')}
-function openDialog(title,html,locked=false){$('#dialogTitle').textContent=title;$('#dialogBody').innerHTML=html;hydrateToons();$('#closeDialog').hidden=locked;$('#dialog').dataset.locked=String(locked);if(!$('#dialog').open)$('#dialog').showModal()}
+function openDialog(title,html,locked=false){hideFirstSteps();$('#dialogTitle').textContent=title;$('#dialogBody').innerHTML=html;hydrateToons();$('#closeDialog').hidden=locked;$('#dialog').dataset.locked=String(locked);if(!$('#dialog').open)$('#dialog').showModal()}
 function close(){if($('#dialog').open)$('#dialog').close()}
 function confirmAction(title,txt,fn){openDialog(title,'<p class="subtitle">'+E(txt)+'</p><div class="inline">'+btn('Cancelar',close,'secondary')+btn('Confirmar',()=>{close();fn()},'primary')+'</div>')}
 function newForm(){showIntro(true)}
@@ -173,18 +173,112 @@ function legacy(){const children=s.relations.filter(r=>r.type==='Filho(a)'&&r.al
 function livesForm(){openDialog('Minhas vidas','<p class="subtitle">Suas histórias ficam salvas neste navegador.</p>'+list(db.lives.map(l=>row(l.dead?'🕯️':'🌱',l.name,ageText(l.age)+' · '+(l.dead?'Concluída':l.city),btn(l.id===db.active?'Atual':'Jogar',()=>{close();db.active=l.id;s=l;current='life';save();render();if(s.pending!==null)openEvent()},'mini-btn',l.id===db.active))))+'<div style="margin-top:12px">'+btn('＋ Nova vida',newForm,'primary')+'</div>')}
 function freeEditor(){if(!s||s.dead||s.mode!=='livre')return;openDialog('Editor da vida','<p class="subtitle">Ajuste sua idade e atributos no modo livre. Os relacionamentos acompanham a passagem de tempo.</p><form id="editor" class="form"><label>Idade (0 a 110 anos)<input name="age" type="number" min="0" max="110" value="'+s.age+'" required></label><div class="forms-grid">'+stats.map(([k,label])=>'<label>'+label+' (%)<input name="'+k+'" type="number" min="0" max="100" value="'+s[k]+'" required></label>').join('')+'</div><label>Saldo fictício (R$)<input name="cash" type="number" min="0" max="100000000000" value="'+s.cash+'" required></label><label>Fama (%)<input name="fame" type="number" min="0" max="100" value="'+s.fame+'" required></label><label>Talento artístico (%)<input name="art" type="number" min="0" max="100" value="'+s.art+'" required></label><button class="primary">Aplicar alterações</button></form>');$('#editor').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const newAge=clamp(Number(d.age),0,110),diff=newAge-s.age;for(const r of s.relations)r.age=Math.max(0,r.age+diff);s.age=newAge;s.cash=clamp(Number(d.cash),0,100000000000);for(const [k] of stats)s[k]=clamp(Number(d[k]));s.fame=clamp(Number(d.fame));s.art=clamp(Number(d.art));s.pending=null;s.yearActions=0;close();finalize('Editei minha história no modo livre.','info')}}
 function switchMode(){if(!s||s.dead)return;confirmAction('Alterar modo de jogo?','O modo Livre oferece ações ilimitadas e editor de personagem. O modo História tem cinco ações por ano.',()=>{s.mode=s.mode==='livre'?'realista':'livre';save();render();toast('Modo de jogo alterado.')})}
-function settings(){openDialog('Configurações','<p class="subtitle">TimeLife · versão 5.6 · 3rdGames</p><div class="choice-list">'+(s?btn('🎨 Aparência do personagem',avatarForm,'secondary')+btn('🌈 Tipo de história',audienceForm,'secondary'):'')+btn('📖 Como jogar',()=>showIntro(false),'secondary')+btn('Minhas vidas',livesForm,'secondary')+btn('Criar outra vida',newForm,'secondary')+btn('Importar backup',importBackup,'secondary')+btn('Instalar no celular ou computador',installHelp,'secondary')+(s&&!s.dead?btn(s.mode==='livre'?'Ativar modo História':'Ativar modo Livre',switchMode,'secondary'):'')+btn('Exportar meu progresso',()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TimeLife-progresso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Backup exportado.')},'secondary')+(s&&s.mode==='livre'?btn('Editor de personagem',freeEditor,'secondary',s.dead)+btn('Receber R$ 100.000 fictícios',()=>{if(!available(0,0,false))return;close();s.cash+=100000;finalize('Adicionei R$ 100.000 no modo livre.','money')},'secondary'):'')+'</div><p class="muted">Sem anúncios, contas, compras internas ou envio de dados. O modo livre oferece recursos extras; todos os modos são gratuitos. Todo dinheiro e eventos são fictícios.</p>')}
+function settings(){openDialog('Configurações','<p class="subtitle">TimeLife · versão 5.7 · 3rdGames</p><div class="choice-list">'+(s?btn('🎨 Aparência do personagem',avatarForm,'secondary')+btn('🌈 Tipo de história',audienceForm,'secondary'):'')+btn('📖 Como jogar',()=>showIntro(false),'secondary')+btn('Minhas vidas',livesForm,'secondary')+btn('Criar outra vida',newForm,'secondary')+btn('Importar backup',importBackup,'secondary')+btn('Instalar no celular ou computador',installHelp,'secondary')+(s&&!s.dead?btn(s.mode==='livre'?'Ativar modo História':'Ativar modo Livre',switchMode,'secondary'):'')+btn('Exportar meu progresso',()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TimeLife-progresso.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),500);toast('Backup exportado.')},'secondary')+(s&&s.mode==='livre'?btn('Editor de personagem',freeEditor,'secondary',s.dead)+btn('Receber R$ 100.000 fictícios',()=>{if(!available(0,0,false))return;close();s.cash+=100000;finalize('Adicionei R$ 100.000 no modo livre.','money')},'secondary'):'')+'</div><p class="muted">Sem anúncios, contas, compras internas ou envio de dados. O modo livre oferece recursos extras; todos os modos são gratuitos. Todo dinheiro e eventos são fictícios.</p>')}
 function navigate(key){current=key;render();window.scrollTo({top:0,behavior:'auto'})}
 function render(){
+ normalizeFirstSteps();
  const storyMode=$('#storyMode');if(storyMode)storyMode.value=selectedAudience();
  if(!$('#dialog').open)actions={};
- if(!s){$('#profile').innerHTML='';$('#main').innerHTML='<section class="hero welcome"><h1>Uma vida de aventuras!</h1><p class="subtitle">Crie um personagem e descubra sua própria história.</p>'+btn('Começar a jogar ✨',newForm,'birthday-btn')+'</section>';$('#right').innerHTML='';$('#nav').innerHTML='';$('#mobileNav').innerHTML='';attachPlayfulUI();return}
+ if(!s){$('#profile').innerHTML='';$('#main').innerHTML='<section class="hero welcome"><h1>Uma vida de aventuras!</h1><p class="subtitle">Crie um personagem e descubra sua própria história.</p>'+btn('Começar a jogar ✨',newForm,'birthday-btn')+'</section>';$('#right').innerHTML='';$('#nav').innerHTML='';$('#mobileNav').innerHTML='';attachPlayfulUI();hideFirstSteps();return}
  ensurePlayful(s);
  const active=['investments','homes','vehicles','businessplus'].includes(current)?'wealth':['achievements','diary','minigames'].includes(current)?'more':['career','world','actiongroup','allactivities'].includes(current)?'activities':current;
  for(const sel of ['#nav','#mobileNav'])$(sel).innerHTML=navItems.map(([id,icon,label,short])=>'<button class="navbtn '+(active===id?'active':'')+'" data-nav="'+id+'" '+(active===id?'aria-current="page"':'')+'><span class="navicon">'+icon+'</span><span>'+E(short)+'</span></button>').join('');
- const renderer={life:playfulLife,career,relationships:relationsView,wealth,investments:investmentsView,homes:()=>assetsView(true),vehicles:()=>assetsView(false),businessplus:businessPlusView,minigames:minigamesView,activities:actionHub,actiongroup:actionGroupView,allactivities:activitiesView,world:worldView,achievements,more:moreView,diary:playfulDiary}[current]||playfulLife;$('#main').innerHTML=renderer();attachPlayfulUI();
+ const renderer={life:playfulLife,career,relationships:relationsView,wealth,investments:investmentsView,homes:()=>assetsView(true),vehicles:()=>assetsView(false),businessplus:businessPlusView,minigames:minigamesView,activities:actionHub,actiongroup:actionGroupView,allactivities:activitiesView,world:worldView,achievements,more:moreView,diary:playfulDiary}[current]||playfulLife;$('#main').innerHTML=renderer();attachPlayfulUI();scheduleFirstSteps();
 }
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.nav){navigate(b.dataset.nav);return}if(b.dataset.act&&actions[b.dataset.act])actions[b.dataset.act]()});
 $('#storyMode').onchange=e=>setAudience(e.target.value);$('#howToPlay').onclick=()=>showIntro(false,0,true);$('#settings').onclick=settings;$('#newLife').onclick=newForm;$('#lives').onclick=livesForm;$('#closeDialog').onclick=()=>{if($('#dialog').dataset.locked!=='true')close()};
 $('#dialog').addEventListener('cancel',e=>{if($('#dialog').dataset.locked==='true')e.preventDefault()});
-render();if(!s)newForm();else if(s.pending!==null)openEvent();
+
+// Guia interativo obrigatório para cada nova vida, com progresso salvo junto ao personagem.
+let firstStepsLayer=null,firstStepsTargets=[],firstStepsTicket=0,firstStepsScrollTarget=null;
+function normalizeFirstSteps(){
+ if(!s)return;
+ if(s.firstSteps===undefined&&s.age===0){s.firstSteps='active';save()}
+ if(s.firstSteps!=='active')return;
+ if(s.dead||s.age>2||(s.age===2&&s.yearActions>0&&current==='life')){
+  s.firstSteps='complete';save();
+  if(!s.dead&&s.age===2)toast('🎉 Tutorial concluído! Agora explore sua vida.');
+ }
+ if(s.firstSteps==='active'&&s.age===0)current='life';
+}
+function firstStepsStep(){
+ if(!s||s.firstSteps!=='active'||s.dead||s.age>2||s.pending!==null||$('#dialog').open)return null;
+ const life='button[data-nav="life"]',actionsTab='button[data-nav="activities"]';
+ if(s.age===0)return {selector:'#main .birthday-btn',label:'Comece sua aventura!',text:'Toque em +1 ano para celebrar seu primeiro aniversário.'};
+ if(s.yearActions>0){
+  if(current!=='life')return {selector:life,label:'Muito bem!',text:'Volte à aba Vida para continuar sua história.'};
+  if(s.age===1)return {selector:'#main .birthday-btn',label:'Vamos crescer!',text:'Você já fez sua primeira atividade. Toque em +1 ano para completar 2 anos.'};
+  return null;
+ }
+ if(current==='activities')return {selector:'[data-guide-group="fun"],[data-guide-group="care"]',label:'Escolha uma categoria',text:'Toque em Diversão ou Cuidados para descobrir atividades disponíveis.'};
+ if(current==='actiongroup'&&['fun','care'].includes(actionGroupKey))return {selector:'#main .simple-action-grid .action:not([disabled])',label:s.age===1?'Sua primeira atividade!':'Mais uma descoberta!',text:'Escolha uma das atividades iluminadas. Cada ação ajuda seu personagem a crescer.'};
+ return {selector:actionsTab,label:s.age===1?'Parabéns, 1 aninho!':'Você fez 2 anos!',text:'Toque na aba Ações para escolher algo divertido ou cuidar do personagem.'};
+}
+function visibleFirstStepsTargets(step){
+ if(!step||typeof document.querySelectorAll!=='function')return [];
+ return Array.from(document.querySelectorAll(step.selector)).filter(el=>{
+  const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[hidden]');
+ });
+}
+function hideFirstSteps(){
+ firstStepsTicket++;firstStepsTargets=[];firstStepsScrollTarget=null;
+ if(firstStepsLayer){firstStepsLayer.hidden=true}
+}
+function drawFirstSteps(scroll=false){
+ if(typeof document.createElement!=='function')return;
+ const step=firstStepsStep();if(!step){hideFirstSteps();return}
+ const targets=visibleFirstStepsTargets(step);
+ if(!targets.length){hideFirstSteps();return}
+ if(scroll&&firstStepsScrollTarget!==targets[0]){
+  firstStepsScrollTarget=targets[0];
+  targets[0].scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});
+ }
+ firstStepsTargets=targets;
+ if(!firstStepsLayer){
+  firstStepsLayer=document.createElement('div');firstStepsLayer.id='firstStepsLayer';firstStepsLayer.className='first-steps-layer';
+  firstStepsLayer.innerHTML='<div class="first-steps-spot" aria-hidden="true"></div><div class="first-steps-tip" role="status" aria-live="polite"><b></b><p></p></div>';
+  document.body.append(firstStepsLayer);
+ }
+ firstStepsLayer.hidden=false;
+ const spot=firstStepsLayer.querySelector('.first-steps-spot'),tip=firstStepsLayer.querySelector('.first-steps-tip');
+ const rects=targets.map(el=>el.getBoundingClientRect()),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ const x=Math.max(3,Math.min(...rects.map(r=>r.left))-5),y=Math.max(3,Math.min(...rects.map(r=>r.top))-5);
+ const right=Math.min(vw-3,Math.max(...rects.map(r=>r.right))+5),bottom=Math.min(vh-3,Math.max(...rects.map(r=>r.bottom))+5);
+ if(right<=x||bottom<=y){firstStepsLayer.hidden=true;return}
+ Object.assign(spot.style,{left:x+'px',top:y+'px',width:(right-x)+'px',height:(bottom-y)+'px'});
+ tip.querySelector('b').textContent=step.label;tip.querySelector('p').textContent=step.text;
+ const w=Math.min(310,vw-24);tip.style.width=w+'px';const height=tip.offsetHeight;
+ const center=(x+right)/2,left=Math.max(12,Math.min(vw-w-12,center-w/2));
+ const above=y>=height+25||vh-bottom<height+25;
+ tip.classList.toggle('above',above);tip.classList.toggle('below',!above);
+ Object.assign(tip.style,{left:left+'px',top:Math.max(6,Math.min(vh-height-6,above?y-height-17:bottom+17))+'px'});
+ tip.style.setProperty('--arrow-x',Math.max(18,Math.min(w-18,center-left))+'px');
+ if(scroll&&!targets.includes(document.activeElement))targets[0].focus({preventScroll:true});
+}
+function scheduleFirstSteps(){
+ if(typeof document.createElement!=='function')return;
+ const step=firstStepsStep();if(!step){hideFirstSteps();return}
+ const ticket=++firstStepsTicket;
+ requestAnimationFrame(()=>{if(ticket===firstStepsTicket)drawFirstSteps(true)});
+}
+// A máscara é visual; somente os controles destacados recebem cliques ou teclado.
+function firstStepsAllows(node){
+ const step=firstStepsStep();if(!step)return true;
+ const targets=visibleFirstStepsTargets(step);return !targets.length||targets.some(el=>el===node||el.contains(node));
+}
+function bindFirstSteps(){
+ if(typeof document.createElement!=='function')return;
+ const gate=e=>{if(!firstStepsAllows(e.target)){e.preventDefault();e.stopImmediatePropagation()}};
+ document.addEventListener('pointerdown',gate,true);document.addEventListener('click',gate,true);
+ document.addEventListener('keydown',e=>{
+  const step=firstStepsStep();if(!step)return;
+  const targets=visibleFirstStepsTargets(step);if(!targets.length)return;
+  if(e.key==='Tab'){e.preventDefault();const i=targets.indexOf(document.activeElement);targets[(i+(e.shiftKey?-1:1)+targets.length)%targets.length].focus({preventScroll:true})}
+  else if((e.key==='Enter'||e.key===' ')&&!firstStepsAllows(e.target)){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+ $('#dialog').addEventListener('close',scheduleFirstSteps);
+ window.addEventListener('resize',()=>drawFirstSteps(false));
+ window.addEventListener('scroll',()=>drawFirstSteps(false),{passive:true});
+}
+
+bindFirstSteps();render();if(!s)newForm();else if(s.pending!==null)openEvent();

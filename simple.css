@@ -47,7 +47,7 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
 .intro-progress span.filled{background:#7559dc}
 .intro-progress small{font-size:14px;font-weight:800;color:#726389;margin-left:4px;white-space:nowrap}
 .intro-picture{width:min(100%,300px);aspect-ratio:1;justify-self:center;position:relative;overflow:hidden;border-radius:19px;border:3px solid #382a59;box-shadow:0 4px 0 #382a59;background:linear-gradient(145deg,#f2e5ff,#d0f3ee);display:grid;place-items:center}
-.intro-picture::after{content:"";position:absolute;inset:0;background-image:url('assets/intro-comic.webp?v=5.6');background-repeat:no-repeat;background-size:300% 200%;background-position:var(--comic-position);pointer-events:none}
+.intro-picture::after{content:"";position:absolute;inset:0;background-image:url('assets/intro-comic.webp?v=5.7');background-repeat:no-repeat;background-size:300% 200%;background-position:var(--comic-position);pointer-events:none}
 .intro-picture-fallback{font-size:90px}
 .intro-caption{border:2px solid #382a59;border-radius:16px;padding:12px 14px;background:#fffdf2;box-shadow:0 3px 0 #382a59;position:relative;color:#30233f}
 .intro-caption h3{font-size:21px;line-height:1.2;color:#573ca1;margin:0 0 5px;font-weight:900}
@@ -74,7 +74,7 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
 .top-guide{display:flex;align-items:center;gap:6px;flex:none;min-width:0}
 .story-mode{font:inherit;font-size:15px;font-weight:800;color:#573ca1;background:#f1ebff;border:1px solid #d7cafc;border-radius:12px;min-height:42px;padding:4px 7px;max-width:120px}
 .top-guide .how-to-play{width:auto;min-height:42px}
-.intro-picture.intro-stork::after{background-image:url('assets/intro-stork.webp?v=5.6');background-size:cover;background-position:center}
+.intro-picture.intro-stork::after{background-image:url('assets/intro-stork.webp?v=5.7');background-size:cover;background-position:center}
 @media(max-width:600px){.top{height:59px}.top-guide{gap:5px}.story-mode{font-size:16px;min-height:39px;padding:3px 5px;max-width:110px}.top-guide .how-to-play{min-height:39px}.top-wallet{max-width:90px}}
 /* No celular, título, tutorial, seletor e engrenagem compartilham o mesmo
    eixo vertical. O saldo ganha uma linha própria somente quando visível. */
@@ -101,3 +101,16 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
  .top-right .icon-btn{justify-self:center}
  .top:has(.top-wallet:not([hidden])){grid-template-areas:"title title title title" ". guide gear ." "wallet wallet wallet wallet"}
 }
+
+/* Destaque interativo: os elementos reais do jogo ficam visíveis no recorte. */
+.first-steps-layer{position:fixed;inset:0;z-index:1000;pointer-events:none}
+.first-steps-layer[hidden]{display:none}
+.first-steps-spot{position:fixed;border-radius:15px;border:3px solid #ffd45e;box-shadow:0 0 0 200vmax rgba(15,10,32,.79),0 0 22px 5px rgba(255,210,74,.8);box-sizing:border-box;pointer-events:none;animation:first-steps-glow 1.8s ease-in-out infinite}
+.first-steps-tip{position:fixed;box-sizing:border-box;background:#fffaf0;color:#322449;border:2px solid #ffd45e;border-radius:17px;padding:13px 15px;box-shadow:0 6px 25px #150b35aa;text-align:center;pointer-events:none;line-height:1.35}
+.first-steps-tip b{display:block;color:#643ac1;font-size:19px;line-height:1.2;margin-bottom:5px}
+.first-steps-tip p{margin:0;font-size:15px;font-weight:650}
+.first-steps-tip::after{content:"";position:absolute;left:var(--arrow-x,50%);transform:translateX(-50%);border:13px solid transparent;pointer-events:none}
+.first-steps-tip.above::after{top:100%;border-top-color:#ffd45e}
+.first-steps-tip.below::after{bottom:100%;border-bottom-color:#ffd45e}
+@keyframes first-steps-glow{50%{border-color:#fff2b0}}
+@media(prefers-reduced-motion:reduce){.first-steps-spot{animation:none}}
