@@ -34,6 +34,8 @@ assert.equal(run('s.audience'),'completo');assert.equal(get('#storyMode').value,
 assert.equal(JSON.parse(storage['timelife.v1']).lives[0].audience,'completo');
 get('#storyMode').onchange({target:{value:'familia'}});
 assert.equal(run('s.audience'),'familia');assert.equal(run('s.age'),oldAge);assert.equal(run('db.lives.length'),oldCount);
+// Os testes gerais abaixo exercitam o jogo livre, sem o guia inicial.
+run("s.firstSteps='complete';save()");
 assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
 run("for(let i=0;i<18;i++){annual();if(s.pending!==null){const event=scenarios.find(x=>x.id===s.pending);apply(event.choices[0][1]);s.pending=null;close()}}");
 assert.equal(run('s.age'),18);
@@ -111,3 +113,37 @@ for(let i=0;i<3;i++){
 }
 assert.equal(run('s.gamesWon'),3);assert(run('s.unlocked.includes("game3")'));
 console.log('OK: fluxo de escolha de mulher para namoro e vitória em minijogo pelos controles registrados.');
+
+// Guia obrigatório: acompanha o nascimento, os dois primeiros anos e o salvamento.
+run("close();createLife({name:'Tutorial Teste',gender:'Masculino',city:cities[0],origin:'media',mode:'realista'});close();render()");
+assert.equal(run('s.firstSteps'),'active');
+assert.equal(run('firstStepsStep().selector'),'#main .birthday-btn');
+run("annual();s.pending=null;close();render()");
+assert.equal(run('s.age'),1);
+assert.equal(run('firstStepsStep().selector'),'button[data-nav="activities"]');
+run("navigate('activities')");
+assert(get('#main').innerHTML.includes('data-guide-group="fun"'));
+assert.equal(run('firstStepsStep().selector'),'[data-guide-group="fun"],[data-guide-group="care"]');
+run("actionGroupKey='fun';navigate('actiongroup')");
+assert(get('#main').innerHTML.includes('Brincar'));
+assert.equal(run('firstStepsStep().selector'),'#main .simple-action-grid .action:not([disabled])');
+run("runActivity('play')");
+assert.equal(run('firstStepsStep().selector'),'button[data-nav="life"]');
+run("navigate('life')");
+assert.equal(run('firstStepsStep().selector'),'#main .birthday-btn');
+run("annual();s.pending=null;close();render()");
+assert.equal(run('s.age'),2);
+assert.equal(run('firstStepsStep().selector'),'button[data-nav="activities"]');
+run("navigate('activities');actionGroupKey='care';navigate('actiongroup');runActivity('meditate')");
+assert.equal(run('firstStepsStep().selector'),'button[data-nav="life"]');
+run("navigate('life')");
+assert.equal(run('s.firstSteps'),'complete');
+assert.equal(run('firstStepsStep()'),null);
+assert(JSON.parse(storage['timelife.v1']).lives.some(l=>l.name==='Tutorial Teste'&&l.firstSteps==='complete'));
+run("createLife({name:'Outra Vida',gender:'Feminino',city:cities[0],origin:'media',mode:'livre'});close();render()");
+assert.equal(run('firstStepsStep().selector'),'#main .birthday-btn');
+run("delete s.firstSteps;render()");
+assert.equal(run('s.firstSteps'),'active');
+run("delete s.firstSteps;s.age=6;render()");
+assert.equal(run('firstStepsStep()'),null);
+console.log('OK: guia obrigatório dos 0 aos 2 anos, modos de atividade, retomada e persistência.');

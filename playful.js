@@ -68,7 +68,7 @@ const actionGroups={
  learn:{name:'Estudo e trabalho',ico:'🎒',keys:['study','course','language','content','volunteer'],color:'blue'},
  explore:{name:'Explorar',ico:'🌎',keys:['travel'],color:'purple'}
 };
-function actionHub(){return title('O que fazer?','')+'<div class="simple-menu">'+Object.entries(actionGroups).map(([key,v])=>menuTile(v.ico,v.name,()=>{actionGroupKey=key;navigate('actiongroup')},v.color)).join('')+'</div>'}
+function actionHub(){return title('O que fazer?','')+'<div class="simple-menu">'+Object.entries(actionGroups).map(([key,v])=>menuTile(v.ico,v.name,()=>{actionGroupKey=key;navigate('actiongroup')},v.color).replace('<button ','<button data-guide-group="'+key+'" ')).join('')+'</div>'}
 function actionGroupView(){
  const group=actionGroups[actionGroupKey]||actionGroups.fun;
  let options=group.keys.filter(key=>activityData[key]);const rows=options.map(key=>{const [ico,name,desc,cost,min]=activityData[key];return {eligible:s.age>=min,html:card(ico,name,'',()=>runActivity(key),cost?money(cost):'',s.dead||s.age<min||s.cash<cost),locked:card(ico,name,'',()=>runActivity(key),(min?min+'+ anos':'')+(cost?' · '+money(cost):''),s.dead||s.age<min||s.cash<cost)}});
