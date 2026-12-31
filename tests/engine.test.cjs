@@ -16,7 +16,17 @@ get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Viver 
 assert.equal(run('db.lives.length'),0);
 run('newForm()');get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Viver minha história!'));
 run("close();createLife({name:'Teste TimeLife',gender:'Masculino',city:cities[0],origin:'rica',mode:'livre'})");
-assert.equal(run('s.age'),0);run('showIntro(false)');assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Como jogar'));assert.equal(run('s.age'),0);assert.equal(run('db.lives.length'),1);run('close()');assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
+assert.equal(run('s.age'),0);run('showIntro(false)');assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Como jogar'));assert.equal(run('s.age'),0);assert.equal(run('db.lives.length'),1);run('close()');
+// Acesso pelo título: abre a mesma história e retorna à partida sem criar outra vida.
+assert(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').includes('id="howToPlay"'));
+const savedBeforeHelp=storage['timelife.v1'];
+get('#howToPlay').onclick();assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));
+get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Olá, mundo!'));
+get('#introPrev').onclick();for(let i=0;i<5;i++)get('#introNext').onclick();
+assert(get('#dialogBody').innerHTML.includes('Voltar ao jogo'));get('#introNext').onclick();assert.equal(get('#dialog').open,false);
+get('#howToPlay').onclick();get('#introSkip').onclick();assert.equal(get('#dialog').open,false);
+assert.equal(storage['timelife.v1'],savedBeforeHelp);
+assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
 run("for(let i=0;i<18;i++){annual();if(s.pending!==null){const event=scenarios.find(x=>x.id===s.pending);apply(event.choices[0][1]);s.pending=null;close()}}");
 assert.equal(run('s.age'),18);
 run("s.cash=100000000;s.intelligence=100;s.art=100;s.fitness=100;s.reputation=100;s.fame=100;s.schoolGrade=100;current='career';render()");
