@@ -52,3 +52,12 @@ O armazenamento é local, compatível com as vidas da versão 1.0. Os backups po
 - Tela inicial enxuta: nome, idade, boneco, avanço anual, três indicadores e último momento. Quatro abas e atividades agrupadas por tema.
 - Tipografia ampliada, controles maiores, opções futuras recolhidas e animações com preferência por movimento reduzido.
 - Código fonte do boneco em tools/render_toy.py; imagens WebP em assets/. Progresso anterior preservado.
+
+## Versão 5.0 — Vida, carreira e patrimônio
+
+- Dinheiro em uma aba própria, compras e vendas, carteira com três tipos de aplicação e rendimentos compostos anuais (fictícios).
+- Imóveis com anúncio para aluguel, preço mensal, ocupação, inquilinos, despesas e reforma; veículos com condição, uso e manutenção.
+- Salário mensal e anual, trabalho extra, negociação de reajuste, administração da empresa e relatório anual do caixa.
+- Encontros por preferência de gênero, perfis com idade e interesses, gênero registrado nas relações e filhos; opções de roupa adicionais e fase adolescente do boneco.
+- Diretor narrativo local que seleciona situações com base no emprego, família, dívidas, patrimônio e relações. Não usa modelo generativo externo nem envia dados.
+- Três minijogos (matemática, memória e esporte), 34 conquistas e 49 eventos. Backup e dados da versão anterior preservados por migração.
