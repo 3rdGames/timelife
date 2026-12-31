@@ -47,7 +47,7 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
 .intro-progress span.filled{background:#7559dc}
 .intro-progress small{font-size:14px;font-weight:800;color:#726389;margin-left:4px;white-space:nowrap}
 .intro-picture{width:min(100%,300px);aspect-ratio:1;justify-self:center;position:relative;overflow:hidden;border-radius:19px;border:3px solid #382a59;box-shadow:0 4px 0 #382a59;background:linear-gradient(145deg,#f2e5ff,#d0f3ee);display:grid;place-items:center}
-.intro-picture::after{content:"";position:absolute;inset:0;background-image:url('assets/intro-comic.webp?v=5.4');background-repeat:no-repeat;background-size:300% 200%;background-position:var(--comic-position);pointer-events:none}
+.intro-picture::after{content:"";position:absolute;inset:0;background-image:url('assets/intro-comic.webp?v=5.5');background-repeat:no-repeat;background-size:300% 200%;background-position:var(--comic-position);pointer-events:none}
 .intro-picture-fallback{font-size:90px}
 .intro-caption{border:2px solid #382a59;border-radius:16px;padding:12px 14px;background:#fffdf2;box-shadow:0 3px 0 #382a59;position:relative;color:#30233f}
 .intro-caption h3{font-size:21px;line-height:1.2;color:#573ca1;margin:0 0 5px;font-weight:900}
@@ -69,11 +69,13 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
 @media(max-width:600px){.top{gap:6px;padding:0 10px}.top-title{gap:6px}.top-title .brand{font-size:23px;gap:5px;white-space:nowrap}.top-title .logo{width:32px;height:32px;font-size:23px;border-radius:11px;flex:none}.how-to-play{font-size:14px;padding:7px 9px;min-height:39px}.top-right{gap:5px}.top-wallet{max-width:100px;padding:7px 6px;font-size:13px}.top-right .icon-btn{width:36px;height:39px}}
 @media(max-width:350px){.top{padding:0 7px;gap:4px}.top-title{gap:5px}.top-title .brand{font-size:21px;gap:4px}.top-title .logo{width:28px;height:28px;font-size:20px}.how-to-play{font-size:13px;padding:6px 7px}.top-right{gap:4px}.top-wallet{max-width:65px;font-size:12px;padding:6px 4px}.top-right .icon-btn{width:33px}}
 
-/* Tipo de história sobre o acesso ao tutorial, com o botão laranja preservado. */
-.top{height:86px}
-.top-guide{display:grid;gap:4px;flex:none;align-self:center;min-width:104px}
-.story-mode{font:inherit;font-size:14px;font-weight:800;color:#573ca1;background:#f1ebff;border:1px solid #d7cafc;border-radius:9px;min-height:31px;padding:3px 5px;max-width:100%;width:100%}
-.top-guide .how-to-play{width:100%;min-height:40px}
-.intro-picture.intro-stork::after{background-image:url('assets/intro-stork.webp?v=5.4');background-size:cover;background-position:center}
-@media(max-width:600px){.top{height:86px}.top-guide{min-width:98px;gap:4px}.story-mode{font-size:16px;min-height:31px;padding:2px 4px}.top-guide .how-to-play{min-height:39px}.top-wallet{max-width:90px}}
-@media(max-width:350px){.top-guide{min-width:88px}.story-mode{font-size:16px}.top-wallet{max-width:62px}}
+/* Como jogar à esquerda do seletor, sempre na mesma linha. */
+.top{height:68px}
+.top-guide{display:flex;align-items:center;gap:6px;flex:none;min-width:0}
+.story-mode{font:inherit;font-size:15px;font-weight:800;color:#573ca1;background:#f1ebff;border:1px solid #d7cafc;border-radius:12px;min-height:42px;padding:4px 7px;max-width:120px}
+.top-guide .how-to-play{width:auto;min-height:42px}
+.intro-picture.intro-stork::after{background-image:url('assets/intro-stork.webp?v=5.5');background-size:cover;background-position:center}
+@media(max-width:600px){.top{height:59px}.top-guide{gap:5px}.story-mode{font-size:16px;min-height:39px;padding:3px 5px;max-width:110px}.top-guide .how-to-play{min-height:39px}.top-wallet{max-width:90px}}
+/* Quando o cabeçalho fica estreito, título e saldo ficam na primeira linha,
+   e os três controles permanecem juntos na segunda. */
+@media(max-width:480px){.top{height:auto;min-height:91px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title wallet" "guide gear";gap:5px 8px;padding:6px 10px}.top-title{grid-area:title}.top-right{display:contents}.top-wallet{grid-area:wallet;justify-self:end;max-width:150px}.top-guide{grid-area:guide;justify-self:end;max-width:100%}.top-guide .how-to-play{min-height:39px}.story-mode{max-width:115px;min-height:39px}.top-right .icon-btn{grid-area:gear;justify-self:end}}
