@@ -7,25 +7,33 @@ for(const file of ['world.js','playful.js','lifeplus.js','game.js'])vm.runInCont
 const run=x=>vm.runInContext(x,ctx);
 // Tutorial em quadrinhos: começa antes de criar a vida, permite avançar, voltar e pular.
 assert.equal(run('db.lives.length'),0);
-assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));
+assert(get('#dialogBody').innerHTML.includes('Uma chegada especial!'));
 get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Olá, mundo!'));
-get('#introPrev').onclick();assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));
+get('#introPrev').onclick();assert(get('#dialogBody').innerHTML.includes('Uma chegada especial!'));
 for(let i=0;i<5;i++)get('#introNext').onclick();
 assert(get('#dialogBody').innerHTML.includes('Sua vida, sua história!'));
 get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Viver minha história!'));
 assert.equal(run('db.lives.length'),0);
 run('newForm()');get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Viver minha história!'));
 run("close();createLife({name:'Teste TimeLife',gender:'Masculino',city:cities[0],origin:'rica',mode:'livre'})");
-assert.equal(run('s.age'),0);run('showIntro(false)');assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Como jogar'));assert.equal(run('s.age'),0);assert.equal(run('db.lives.length'),1);run('close()');
+assert.equal(run('s.age'),0);run('showIntro(false)');assert(get('#dialogBody').innerHTML.includes('Uma chegada especial!'));get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Como jogar'));assert.equal(run('s.age'),0);assert.equal(run('db.lives.length'),1);run('close()');
 // Acesso pelo título: abre a mesma história e retorna à partida sem criar outra vida.
 assert(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').includes('id="howToPlay"'));
 const savedBeforeHelp=storage['timelife.v1'];
-get('#howToPlay').onclick();assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));
+get('#howToPlay').onclick();assert(get('#dialogBody').innerHTML.includes('Uma chegada especial!'));
 get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Olá, mundo!'));
-get('#introPrev').onclick();for(let i=0;i<5;i++)get('#introNext').onclick();
+get('#introPrev').onclick();for(let i=0;i<3;i++)get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('No tipo Completo'));for(let i=0;i<2;i++)get('#introNext').onclick();
 assert(get('#dialogBody').innerHTML.includes('Voltar ao jogo'));get('#introNext').onclick();assert.equal(get('#dialog').open,false);
 get('#howToPlay').onclick();get('#introSkip').onclick();assert.equal(get('#dialog').open,false);
 assert.equal(storage['timelife.v1'],savedBeforeHelp);
+assert(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').includes('id="storyMode"'));
+assert.equal(get('#storyMode').value,'familia');
+const oldAge=run('s.age'),oldCount=run('db.lives.length');
+get('#storyMode').onchange({target:{value:'completo'}});
+assert.equal(run('s.audience'),'completo');assert.equal(get('#storyMode').value,'completo');
+assert.equal(JSON.parse(storage['timelife.v1']).lives[0].audience,'completo');
+get('#storyMode').onchange({target:{value:'familia'}});
+assert.equal(run('s.audience'),'familia');assert.equal(run('s.age'),oldAge);assert.equal(run('db.lives.length'),oldCount);
 assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
 run("for(let i=0;i<18;i++){annual();if(s.pending!==null){const event=scenarios.find(x=>x.id===s.pending);apply(event.choices[0][1]);s.pending=null;close()}}");
 assert.equal(run('s.age'),18);

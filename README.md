@@ -66,3 +66,8 @@ O armazenamento é local, compatível com as vidas da versão 1.0. Os backups po
 
 - Introdução em seis quadros ilustrados: fecundação, nascimento, infância, escolhas, carreira e legado.
 - Tutorial antes de criar uma nova vida, com avanço, retorno e opção de pular. Disponível também em Configurações → Como jogar, sem alterar a partida atual.
+
+## Versão 5.4 — Seletor de história e abertura da cegonha
+
+- Seletor Família/Completo na barra principal, acima de Como jogar. Modo História (limite anual) e Livre continuam independentes.
+- Primeiro quadro da HQ apresenta uma cegonha de conto de fadas; o tutorial explica Família e Completo.
