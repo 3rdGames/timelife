@@ -100,16 +100,16 @@ const introPanels=[
  {title:'Construa o seu futuro!',caption:'Quando crescer, escolha uma profissão, ganhe salário, invista, compre carros e imóveis. Alugue propriedades, gerencie empresas e conquiste seus objetivos.',alt:'Adulto ao lado de uma casa, carro, moedas e itens de trabalho.',icon:'🏡',pos:'50% 100%'},
  {title:'Sua vida, sua história!',caption:'Não existe uma única maneira de vencer. Colecione conquistas, viva experiências e, se quiser, continue o legado com a próxima geração. Seu progresso é salvo neste aparelho.',alt:'Pessoa idosa compartilhando um momento feliz com a família e uma criança.',icon:'🏆',pos:'100% 100%'}
 ];
-function showIntro(start=true,index=0){
- const panel=introPanels[index],last=index===introPanels.length-1,done=()=>start?playfulNewForm():settings();
+function showIntro(start=true,index=0,fromHome=false){
+ const panel=introPanels[index],last=index===introPanels.length-1,done=()=>start?playfulNewForm():fromHome?close():settings();
  openDialog('O começo de uma vida','<section class="intro-comic" aria-label="História em quadrinhos: como jogar">'+
  '<div class="intro-progress" aria-label="Quadro '+(index+1)+' de '+introPanels.length+'">'+introPanels.map((_,i)=>'<span class="'+(i<=index?'filled':'')+'"></span>').join('')+'<small>'+(index+1)+' / '+introPanels.length+'</small></div>'+
  '<div class="intro-picture" role="img" aria-label="'+E(panel.alt)+'" style="--comic-position:'+panel.pos+'"><span class="intro-picture-fallback" aria-hidden="true">'+panel.icon+'</span></div>'+
  '<div class="intro-caption" aria-live="polite"><h3>'+E(panel.title)+'</h3><p>'+E(panel.caption)+'</p></div>'+
- '<div class="intro-controls"><button type="button" id="introPrev" class="secondary" '+(index===0?'disabled':'')+'>← Voltar</button><button type="button" id="introNext" class="primary">'+(last?(start?'Criar personagem ✨':'Voltar aos ajustes'):'Próximo →')+'</button></div>'+
+ '<div class="intro-controls"><button type="button" id="introPrev" class="secondary" '+(index===0?'disabled':'')+'>← Voltar</button><button type="button" id="introNext" class="primary">'+(last?(start?'Criar personagem ✨':fromHome?'Voltar ao jogo':'Voltar aos ajustes'):'Próximo →')+'</button></div>'+
  '<button type="button" id="introSkip" class="text-button">'+(start?'Pular introdução':'Fechar história')+'</button></section>',!s&&start);
- $('#introPrev').onclick=()=>{if(index>0)showIntro(start,index-1)};
- $('#introNext').onclick=()=>{if(last)done();else showIntro(start,index+1)};
+ $('#introPrev').onclick=()=>{if(index>0)showIntro(start,index-1,fromHome)};
+ $('#introNext').onclick=()=>{if(last)done();else showIntro(start,index+1,fromHome)};
  $('#introSkip').onclick=done;
 }
 
