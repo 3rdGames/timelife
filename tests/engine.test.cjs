@@ -5,8 +5,18 @@ const ctx={console,Intl,Math,Date,JSON,Number,Array,Object,Set,String,Boolean,st
 vm.createContext(ctx);
 for(const file of ['world.js','playful.js','lifeplus.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),ctx,{filename:file});
 const run=x=>vm.runInContext(x,ctx);
+// Tutorial em quadrinhos: começa antes de criar a vida, permite avançar, voltar e pular.
+assert.equal(run('db.lives.length'),0);
+assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));
+get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Olá, mundo!'));
+get('#introPrev').onclick();assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));
+for(let i=0;i<5;i++)get('#introNext').onclick();
+assert(get('#dialogBody').innerHTML.includes('Sua vida, sua história!'));
+get('#introNext').onclick();assert(get('#dialogBody').innerHTML.includes('Viver minha história!'));
+assert.equal(run('db.lives.length'),0);
+run('newForm()');get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Viver minha história!'));
 run("close();createLife({name:'Teste TimeLife',gender:'Masculino',city:cities[0],origin:'rica',mode:'livre'})");
-assert.equal(run('s.age'),0);assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
+assert.equal(run('s.age'),0);run('showIntro(false)');assert(get('#dialogBody').innerHTML.includes('Tudo começa pequenininho!'));get('#introSkip').onclick();assert(get('#dialogBody').innerHTML.includes('Como jogar'));assert.equal(run('s.age'),0);assert.equal(run('db.lives.length'),1);run('close()');assert(get('#main').innerHTML.includes('vinyl-toy'));assert(!get('#main').innerHTML.includes('O que vamos fazer?'));run("current='activities';render()");assert(get('#main').innerHTML.includes('Diversão'));run("current='actiongroup';actionGroupKey='fun';render()");assert(get('#main').innerHTML.includes('Brincar'));assert(get('#main').innerHTML.includes('Quando eu crescer'));assert.equal(run('s.projects'),0);
 run("for(let i=0;i<18;i++){annual();if(s.pending!==null){const event=scenarios.find(x=>x.id===s.pending);apply(event.choices[0][1]);s.pending=null;close()}}");
 assert.equal(run('s.age'),18);
 run("s.cash=100000000;s.intelligence=100;s.art=100;s.fitness=100;s.reputation=100;s.fame=100;s.schoolGrade=100;current='career';render()");

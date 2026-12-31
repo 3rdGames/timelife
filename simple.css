@@ -39,3 +39,21 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
 @media(max-width:600px){#mobileNav .navbtn{font-size:12px}.toy-tap .vinyl-wrap.teen{width:255px;height:255px}}
 @media(max-width:350px){#mobileNav .navbtn{font-size:11px}.toy-tap .vinyl-wrap.teen{width:230px;height:230px}}
 .plus-swatch{display:inline-block;width:33px;height:33px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #836bc4;}
+
+/* História em quadrinhos introdutória, com arte em seis quadros. */
+.intro-comic{display:grid;gap:12px}
+.intro-progress{display:flex;align-items:center;gap:5px}
+.intro-progress span{height:7px;border-radius:8px;background:#e6e2f0;flex:1}
+.intro-progress span.filled{background:#7559dc}
+.intro-progress small{font-size:14px;font-weight:800;color:#726389;margin-left:4px;white-space:nowrap}
+.intro-picture{width:min(100%,300px);aspect-ratio:1;justify-self:center;position:relative;overflow:hidden;border-radius:19px;border:3px solid #382a59;box-shadow:0 4px 0 #382a59;background:linear-gradient(145deg,#f2e5ff,#d0f3ee);display:grid;place-items:center}
+.intro-picture::after{content:"";position:absolute;inset:0;background-image:url('assets/intro-comic.webp?v=5.1');background-repeat:no-repeat;background-size:300% 200%;background-position:var(--comic-position);pointer-events:none}
+.intro-picture-fallback{font-size:90px}
+.intro-caption{border:2px solid #382a59;border-radius:16px;padding:12px 14px;background:#fffdf2;box-shadow:0 3px 0 #382a59;position:relative;color:#30233f}
+.intro-caption h3{font-size:21px;line-height:1.2;color:#573ca1;margin:0 0 5px;font-weight:900}
+.intro-caption p{font-size:16px;line-height:1.4;margin:0}
+.intro-controls{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.intro-controls button{margin:0;min-height:48px;font-size:16px}
+#introSkip{justify-self:center;color:#6e5c9a;font-weight:750;min-height:40px}
+@media(max-height:760px){.intro-picture{width:min(100%,225px)}.intro-comic{gap:9px}.intro-caption h3{font-size:20px}.intro-caption p{font-size:15px}}
+@media(min-height:900px){.intro-picture{width:min(100%,350px)}}

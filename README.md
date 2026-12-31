@@ -61,3 +61,8 @@ O armazenamento é local, compatível com as vidas da versão 1.0. Os backups po
 - Encontros por preferência de gênero, perfis com idade e interesses, gênero registrado nas relações e filhos; opções de roupa adicionais e fase adolescente do boneco.
 - Diretor narrativo local que seleciona situações com base no emprego, família, dívidas, patrimônio e relações. Não usa modelo generativo externo nem envia dados.
 - Três minijogos (matemática, memória e esporte), 34 conquistas e 49 eventos. Backup e dados da versão anterior preservados por migração.
+
+## Versão 5.1 — O começo de uma vida
+
+- Introdução em seis quadros ilustrados: fecundação, nascimento, infância, escolhas, carreira e legado.
+- Tutorial antes de criar uma nova vida, com avanço, retorno e opção de pular. Disponível também em Configurações → Como jogar, sem alterar a partida atual.

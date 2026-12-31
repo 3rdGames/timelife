@@ -91,6 +91,28 @@ function audienceForm(){if(!s)return;openDialog('Tipo de história','<p class="s
  ['familia','🌈 Família','Foco em amigos, estudo, profissões e aventuras. Oculta dilemas legais para um público mais jovem.'],
  ['completo','🌎 Completo','Inclui as escolhas e consequências ficcionais avançadas, inclusive justiça.']
  ].map(([id,n,d])=>'<button class="choice audience-choice" data-act="'+register(()=>{s.audience=id;close();save();if(current==='world'&&isFamily()&&worldSection==='justice')worldSection='special';render();toast('Tipo de história atualizado.')})+'"><b>'+n+(s.audience===id?' ✓':'')+'</b><small>'+d+'</small></button>').join('')+'</div>')}
+
+const introPanels=[
+ {title:'Tudo começa pequenininho!',caption:'O encontro de um espermatozoide e um óvulo forma a primeira célula. Durante a gestação, o bebê se desenvolve. E então… nasce a sua aventura!',alt:'Ilustração de um óvulo e espermatozoides em um cenário microscópico.',icon:'🧬',pos:'0% 0%'},
+ {title:'Olá, mundo!',caption:'Crie o seu personagem. Você começa no nascimento, com 0 anos. Toque em “+1 ano” para crescer e descobrir novas possibilidades.',alt:'Bebê recém-nascido envolvido em uma manta, recebido pela família.',icon:'👶',pos:'50% 0%'},
+ {title:'Aprender e brincar',caption:'Explore Ações: brinque, estude e cuide da sua saúde. No modo História, você tem 5 ações por ano; no modo Livre, elas são ilimitadas.',alt:'Criança com mochila, livros e brinquedos.',icon:'📚',pos:'100% 0%'},
+ {title:'Qual caminho escolher?',caption:'A vida traz surpresas! Suas decisões afetam saúde, felicidade e relacionamentos. Faça amizades e escolha quem deseja ter ao seu lado.',alt:'Adolescente diante de caminhos diferentes, com amigos e atividades.',icon:'🧭',pos:'0% 100%'},
+ {title:'Construa o seu futuro!',caption:'Quando crescer, escolha uma profissão, ganhe salário, invista, compre carros e imóveis. Alugue propriedades, gerencie empresas e conquiste seus objetivos.',alt:'Adulto ao lado de uma casa, carro, moedas e itens de trabalho.',icon:'🏡',pos:'50% 100%'},
+ {title:'Sua vida, sua história!',caption:'Não existe uma única maneira de vencer. Colecione conquistas, viva experiências e, se quiser, continue o legado com a próxima geração. Seu progresso é salvo neste aparelho.',alt:'Pessoa idosa compartilhando um momento feliz com a família e uma criança.',icon:'🏆',pos:'100% 100%'}
+];
+function showIntro(start=true,index=0){
+ const panel=introPanels[index],last=index===introPanels.length-1,done=()=>start?playfulNewForm():settings();
+ openDialog('O começo de uma vida','<section class="intro-comic" aria-label="História em quadrinhos: como jogar">'+
+ '<div class="intro-progress" aria-label="Quadro '+(index+1)+' de '+introPanels.length+'">'+introPanels.map((_,i)=>'<span class="'+(i<=index?'filled':'')+'"></span>').join('')+'<small>'+(index+1)+' / '+introPanels.length+'</small></div>'+
+ '<div class="intro-picture" role="img" aria-label="'+E(panel.alt)+'" style="--comic-position:'+panel.pos+'"><span class="intro-picture-fallback" aria-hidden="true">'+panel.icon+'</span></div>'+
+ '<div class="intro-caption" aria-live="polite"><h3>'+E(panel.title)+'</h3><p>'+E(panel.caption)+'</p></div>'+
+ '<div class="intro-controls"><button type="button" id="introPrev" class="secondary" '+(index===0?'disabled':'')+'>← Voltar</button><button type="button" id="introNext" class="primary">'+(last?(start?'Criar personagem ✨':'Voltar aos ajustes'):'Próximo →')+'</button></div>'+
+ '<button type="button" id="introSkip" class="text-button">'+(start?'Pular introdução':'Fechar história')+'</button></section>',!s&&start);
+ $('#introPrev').onclick=()=>{if(index>0)showIntro(start,index-1)};
+ $('#introNext').onclick=()=>{if(last)done();else showIntro(start,index+1)};
+ $('#introSkip').onclick=done;
+}
+
 function playfulNewForm(){const generated=person();const example={name:generated,gender:'Masculino',age:0,happiness:90,look:{skin:0,hair:0,shirt:0,style:'curto',glasses:false}};
  openDialog('Vamos começar!','<div class="new-life-preview">'+toon(example)+'</div><form id="newForm" class="form playful-form"><label>Nome do personagem<div class="name-input"><input name="name" maxlength="60" value="'+E(generated)+'" required><button id="randomName" type="button" class="mini-btn" aria-label="Sortear nome">🎲</button></div></label><label>Tipo de história<select name="audience"><option value="familia" selected>🌈 Família — divertido para todos</option><option value="completo">🌎 Completo — experiências avançadas</option></select></label><details class="setup-options"><summary>🎨 Personalizar mais detalhes</summary><div class="forms-grid"><label>Gênero<select name="gender"><option>Masculino</option><option>Feminino</option><option>Não binário</option></select></label><label>Origem familiar<select name="origin"><option value="simples">Humilde</option><option value="media" selected>Classe média</option><option value="rica">Abastada</option></select></label></div><label>Cidade natal<select name="city">'+cities.map(c=>'<option>'+E(c)+'</option>').join('')+'</select></label><label>Modo de jogo<select name="mode"><option value="realista">História — 5 ações por ano</option><option value="livre">Livre — ações ilimitadas</option></select></label></details><button class="primary start-btn">Viver minha história! ✨</button></form>'+(!s?'<div class="restore-row">'+btn('Restaurar uma vida salva',importBackup,'text-button')+'</div>':''),!s);
  $('#randomName').onclick=()=>{const input=$('#newForm').querySelector('input[name="name"]');input.value=person()};
