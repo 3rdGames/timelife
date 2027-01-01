@@ -114,3 +114,16 @@ dialog{padding:20px;border-radius:26px;width:min(500px,calc(100% - 24px));max-he
 .first-steps-tip.below::after{bottom:100%;border-bottom-color:#ffd45e}
 @keyframes first-steps-glow{50%{border-color:#fff2b0}}
 @media(prefers-reduced-motion:reduce){.first-steps-spot{animation:none}}
+
+/* TimeLife 5.8 — envelhecimento visual progressivo do mesmo boneco */
+.vinyl-wrap .age-marker{position:absolute;z-index:4;bottom:8px;left:50%;transform:translateX(-50%);padding:5px 11px;border-radius:999px;background:#ffffffdf;color:#51456c;border:1px solid #ffffffb8;box-shadow:0 3px 9px #51456c20;font-size:12px;font-weight:900;white-space:nowrap;letter-spacing:.1px}
+.vinyl-wrap .age-face{position:absolute;z-index:3;pointer-events:none;left:35%;top:36%;width:30%;height:14%;opacity:0;transition:opacity .25s}
+.vinyl-wrap.baby .vinyl-toy{filter:drop-shadow(0 4px 3px #5d487d19) saturate(1.08)}.vinyl-wrap.baby .age-marker{background:#fff0f5;color:#a64c75}
+.vinyl-wrap.kid .vinyl-toy{filter:drop-shadow(0 4px 3px #5d487d19) saturate(1.06)}.vinyl-wrap.kid .age-marker{background:#efffea;color:#397b58}
+.vinyl-wrap.teen .age-marker{background:#edf3ff;color:#4566a1}
+.vinyl-wrap.grown .age-marker{background:#f2edff;color:#674caa}
+.vinyl-wrap.senior .age-marker{background:#fff1d7;color:#8b6032}.vinyl-wrap.senior .vinyl-toy{filter:drop-shadow(0 4px 3px #5d487d19) saturate(.82) contrast(.98)}
+.vinyl-wrap.senior .age-face{opacity:.9;background:repeating-linear-gradient(0deg,transparent 0 7px,#8b573d8c 7px 8px,transparent 8px 13px);clip-path:polygon(8% 15%,42% 0,55% 12%,93% 4%,100% 90%,60% 100%,38% 88%,0 100%)}
+.vinyl-wrap.senior:after{content:"";position:absolute;z-index:3;left:34%;top:49%;width:32%;height:2px;background:#8b573d55;box-shadow:0 5px 0 #8b573d35;border-radius:50%;pointer-events:none}
+.vinyl-wrap.baby .age-face{opacity:.35;background:radial-gradient(ellipse at 25% 55%,#f18a9b88 0 8%,transparent 17%),radial-gradient(ellipse at 75% 55%,#f18a9b88 0 8%,transparent 17%)}
+@media(prefers-reduced-motion:reduce){.vinyl-wrap .age-marker{transition:none}}
