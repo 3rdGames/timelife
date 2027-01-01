@@ -39,7 +39,8 @@ function hydrateToons(){if(typeof document.querySelectorAll!=='function')return;
 function toon(l,extra=''){
  ensurePlayful(l);const a=l.age||0,k=l.look,baby=a<4,kid=a>=4&&a<13,senior=a>=65;
  const hair=senior?'#c5c8cf':looks.hair[k.hair][1],mood=l.happiness<35?'sad':l.happiness>76?'happy':'neutral';
- return '<div class="vinyl-wrap '+(baby?'baby':kid?'kid':a<18?'teen':senior?'senior':'grown')+' '+mood+' '+extra+'" role="img" aria-label="Boneco colecionável animado"><span class="vinyl-loading" aria-hidden="true">✨</span><canvas class="vinyl-toy" width="320" height="320" data-style="'+k.style+'" data-skin="'+looks.skin[k.skin][1]+'" data-hair="'+hair+'" data-shirt="'+looks.shirt[k.shirt][1]+'" data-glasses="'+k.glasses+'"></canvas></div>'
+ const ageStage=baby?'Bebê':kid?'Criança':a<18?'Adolescente':senior?'Idoso':'Adulto';
+ return '<div class="vinyl-wrap '+(baby?'baby':kid?'kid':a<18?'teen':senior?'senior':'grown')+' '+mood+' '+extra+'" role="img" aria-label="Boneco '+ageStage.toLocaleLowerCase('pt-BR')+', '+a+' anos"><span class="vinyl-loading" aria-hidden="true">✨</span><canvas class="vinyl-toy" width="320" height="320" data-style="'+k.style+'" data-skin="'+looks.skin[k.skin][1]+'" data-hair="'+hair+'" data-shirt="'+looks.shirt[k.shirt][1]+'" data-glasses="'+k.glasses+'"></canvas><span class="age-marker" aria-hidden="true">'+(baby?'🍼':kid?'🎒':a<18?'🎧':senior?'🦯':'✨')+' '+ageStage+'</span><span class="age-face" aria-hidden="true"></span></div>'
 }
 function stageScene(l){
  const stage=l.age<6?'baby':l.age<18?'school':l.age<60?'adult':'senior';
